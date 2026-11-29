@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Browser-based ECDSA (Elliptic Curve Digital Signature Algorithm) demo with full protocol implementation on secp256k1 (Bitcoin, Ethereum) and P-256 (NIST, TLS). Uses @noble/curves for the field arithmetic — pinned `^2.4.0`, while the library's latest independent audit is "at version 2.3.0, in Aug 2026, by [Trail of Bits]", so the shipped version is one release past it; all ECDSA protocol logic is implemented from scratch in this repository. Demonstrates the critical nonce reuse vulnerability that compromised the Sony PS3, Android Bitcoin wallets, and numerous other systems by performing real private key recovery from two signatures sharing a nonce. Shows RFC 6979 deterministic nonces as mitigation, verified against RFC 6979 Appendix A.2.5.
+Browser-based ECDSA (Elliptic Curve Digital Signature Algorithm) demo with full protocol implementation on secp256k1 (Bitcoin, Ethereum) and P-256 (NIST, TLS). Uses @noble/curves for the field arithmetic — pinned `^2.4.0`, while the library's latest independent audit is "at version 2.3.0, in Aug 2026, by [Trail of Bits]", so the shipped version is one release past it; all ECDSA protocol logic is implemented from scratch in this repository. Demonstrates the critical nonce reuse vulnerability that compromised the Sony PS3, Android Bitcoin wallets, and numerous other systems by performing real private key recovery from two signatures sharing a nonce. Shows RFC 6979 deterministic nonces as mitigation, verified against RFC 6979 Appendix A.2.5 and a digest-level secp256k1 `h >= n` vector.
 
 ## When to Use It
 
@@ -22,13 +22,15 @@ The demo visualizes ECDSA on both a hand-checkable toy curve and real 256-bit ke
 
 - This demo uses @noble/curves for scalar multiplication and curve arithmetic. Production systems also need comprehensive side-channel controls and hardened key management.
 - The nonce reuse attack here is real. Under one key, reusing nonce k for distinct message hashes permits private key recovery when the required differences are invertible. Identical deterministic signatures do not provide those distinct equations.
+- Distinct nonce values are not sufficient by themselves: if `k2 = a*k1 + b (mod n)` for attacker-known or feasibly guessed coefficients and the recovery denominator is invertible, two signatures can also reveal the key. The interactive derivation remains intentionally limited to exact reuse; see [ePrint 2025/705](https://eprint.iacr.org/2025/705).
+- The deterministic signer follows RFC 6979's continued HMAC_DRBG sequence and [verified erratum EID 3812](https://www.rfc-editor.org/errata/eid3812) when `r = 0` or `s = 0`. FIPS 186-5 §6.4.1 instead makes deterministic ECDSA output failure in that vanishingly rare case; this lab does not claim the FIPS-specific failure behavior.
 - Browser JavaScript timing is noisy and can leak execution patterns; timing and fault attacks are out of scope but relevant in real signing oracles.
 - Ed25519 also derives its signing nonce deterministically. If an implementation bug or fault forces the same secret nonce under one key across distinct challenges, the signing scalar can still be recovered. Determinism is not immunity to actual nonce reuse.
 - ECDSA signatures are malleable: both (r, s) and (r, n-s) can verify unless low-S normalization is enforced by protocol rules.
 
 ## Real-World Usage
 
-ECDSA is standardized in NIST FIPS 186-5 and SEC 1 (§ 4.1); SEC 2 supplies the curve parameters, not the signature scheme. It underpins TLS 1.2/1.3 certificates, Bitcoin, Ethereum, SSH ECDSA keys, secure boot chains, JWT ES256 tokens, and WebAuthn/passkeys. Global verification volume is massive (roughly 10^9+ checks daily). RFC 6979 (Pornin, 2013) deterministic nonces are now standard in mature ECDSA deployments to avoid relying on fresh per-signature randomness; they do not eliminate implementation bugs, faults, or side channels.
+ECDSA is standardized in NIST FIPS 186-5 and SEC 1 (§ 4.1); SEC 2 supplies the curve parameters, not the signature scheme. It is used in TLS certificates, legacy and SegWit v0 Bitcoin spends, Ethereum externally owned account transactions, SSH ECDSA keys, secure boot chains, JWT ES256 tokens, and some WebAuthn/passkey credentials. An Ethereum signature authorizes the outer transaction, not every internal contract operation. In WebAuthn, the authenticator signs ceremony data after user presence or local verification; a biometric is one possible local verification method, not the signature itself and not data sent to the relying party. RFC 6979 (Pornin, 2013) deterministic nonces are widely deployed to avoid relying on fresh per-signature randomness; they do not eliminate implementation bugs, faults, or side channels. A November 2026 preprint [isolates an additional transcript-security assumption](https://arxiv.org/abs/2611.18449v1) for deterministic ECDSA at a known public key and reports no attack on actual HMAC_DRBG.
 
 ## How to Run Locally
 
@@ -54,7 +56,7 @@ npm run dev
 - Unit tests (Vitest): `npm test`
   - `test/ecdsa.test.ts` — real 256-bit sign/verify round-trips, forgery rejection, and the modular-arithmetic helpers, on both secp256k1 and P-256.
   - `test/attack.test.ts` — nonce-reuse key recovery equals the victim key exactly, the forged signature verifies under the victim public key, and recovery correctly refuses when nonces differ.
-  - `test/rfc6979.test.ts` — deterministic-nonce reproducibility plus the RFC 6979 Appendix A.2.5 known-answer vector.
+  - `test/rfc6979.test.ts` — deterministic-nonce reproducibility, the RFC 6979 Appendix A.2.5 and secp256k1 `h >= n` known-answer vectors, plus injected RFC/EID 3812 `r = 0` / `s = 0` retry paths that advance to a valid candidate.
   - `test/toycurve.test.ts` — hand-checkable toy-curve group structure, ECDSA, and exhaustive nonce-reuse recovery across all `(d, k, e1, e2)`.
 - Browser gate (Playwright): `npm run test:a11y` — runs both `e2e/` suites against the production build (builds are gated on this in CI).
   - `e2e/a11y.spec.ts` — axe-core WCAG A/AA scan in both themes, every `<details>` expanded.

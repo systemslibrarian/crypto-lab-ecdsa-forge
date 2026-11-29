@@ -291,7 +291,7 @@ const html = `
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
-        <p class="cl-hero-why-text">ECDSA authenticates TLS certificates, Bitcoin and Ethereum transactions, SSH keys, and passkeys. A single repeated nonce — from a weak RNG or a bug — has drained real wallets and cracked consoles. Correct deterministic nonce derivation avoids dependence on fresh randomness for each signature. Bugs, faults, and side channels still matter.</p>
+        <p class="cl-hero-why-text">ECDSA can authenticate TLS certificates, Bitcoin and Ethereum transactions, SSH sessions, and passkey assertions. A single repeated nonce — from a weak RNG or a bug — has drained real wallets and cracked consoles. Correct deterministic nonce derivation avoids dependence on fresh randomness for each signature. Bugs, faults, and side channels still matter.</p>
       </aside>
     </header>
 
@@ -380,6 +380,7 @@ Subtract:   (s₁ − s₂)·k = e₁ − e₂
 Back-substitute:
             d = (s₁·k − e₁)·r⁻¹                  (mod n)</pre>
         <p>Reusing k forces <span class="mono">r</span> to be identical in both signatures — the public tell — and collapses two unknowns to a solvable linear system.</p>
+        <p class="hint"><strong>Distinct is not sufficient.</strong> If two nonces obey a known or feasibly guessed affine relation <span class="mono">k₂ = a·k₁ + b (mod n)</span>, two signatures can also expose <span class="mono">d</span> when the recovery denominator is invertible. This is separate from the exact-reuse equations above and can include non-degenerate same-message cases. See <a href="https://eprint.iacr.org/2025/705" target="_blank" rel="noopener noreferrer">Gilchrist, Buchanan and Finlow-Bates (2025)</a>.</p>
       </article>
 
       <article class="panel">
@@ -444,7 +445,7 @@ Back-substitute:
       <div class="section-head">
         <p class="exhibit-tag" aria-hidden="true">Exhibit 4</p>
         <h2 id="exhibit-rfc-title">RFC 6979 Deterministic Nonces</h2>
-        <p>Random nonces are only as safe as the RNG behind them. RFC 6979 derives k from the private key and message hash via HMAC-SHA-256. The same key and message hash reproduce the same nonce and signature. Across distinct message hashes, nonce collisions should be negligibly unlikely under the construction’s assumptions. Determinism does not protect against bugs, fault injection, or side-channel leakage.</p>
+        <p>Random nonces are only as safe as the RNG behind them. RFC 6979 derives k from the private key and message hash via HMAC-SHA-256. The same key and message hash reproduce the same nonce and signature. Across distinct message hashes, nonce collisions should be negligibly unlikely under the construction’s assumptions. This implementation follows RFC 6979’s continued HMAC_DRBG sequence, including <a href="https://www.rfc-editor.org/errata/eid3812" target="_blank" rel="noopener noreferrer">verified erratum EID 3812</a> for an <span class="mono">s = 0</span> retry. <a href="https://doi.org/10.6028/NIST.FIPS.186-5" target="_blank" rel="noopener noreferrer">FIPS 186-5 §6.4.1</a> instead specifies failure for deterministic ECDSA when <span class="mono">r = 0</span> or <span class="mono">s = 0</span>, so the lab does not claim that FIPS-specific behavior. A 2026 preprint isolates an additional transcript-security assumption at the known public key; it reports no attack on actual HMAC_DRBG. Determinism does not protect against bugs, fault injection, or side-channel leakage.</p>
       </div>
       <article class="panel">
         <label for="msg-compare">Message for comparison</label>
@@ -479,10 +480,10 @@ Back-substitute:
       <div class="cards">
         <article class="panel"><h3>TLS Certificates (P-256)</h3><p>Many HTTPS certificate chains verify ECDSA signatures; many others are RSA end to end. TLS 1.3 requires support for both.</p></article>
         <article class="panel"><h3>Bitcoin (secp256k1)</h3><p>Legacy and SegWit v0 spends are authorized by ECDSA signatures over transaction data; Taproot (P2TR) spends use Schnorr (BIP-340) on the same curve.</p></article>
-        <article class="panel"><h3>Ethereum (secp256k1)</h3><p>Each transaction and contract operation is backed by signer authenticity.</p></article>
+        <article class="panel"><h3>Ethereum (secp256k1)</h3><p>An externally owned account authorizes a transaction with a signature. Contract execution and internal calls are consequences of that transaction, not separately signed operations.</p></article>
         <article class="panel"><h3>SSH and Secure Boot</h3><p>Enterprise access and firmware integrity checks rely on signature verification.</p></article>
         <article class="panel"><h3>JWT ES256</h3><p>OIDC and OAuth token verification commonly uses P-256 ECDSA.</p></article>
-        <article class="panel"><h3>WebAuthn / Passkeys</h3><p>Biometric unlock signs a challenge from relying parties.</p></article>
+        <article class="panel"><h3>WebAuthn / Passkeys</h3><p>After user presence or local verification such as a PIN or biometric, the authenticator signs relying-party challenge data. The biometric is not the signature and is not sent to the relying party.</p></article>
       </div>
     </section>
 
@@ -501,7 +502,7 @@ Back-substitute:
           <tbody>
             <tr><th scope="row">Key size</th><td>256 bits</td><td>256 bits</td><td>256 bits</td></tr>
             <tr><th scope="row">Signature size</th><td>~70 DER / 64 raw</td><td>~70 DER / 64 raw</td><td>64 bytes</td></tr>
-            <tr><th scope="row">Signing speed</th><td>Fast</td><td>Fast</td><td>Faster</td></tr>
+            <tr><th scope="row">Signing speed</th><td colspan="3">Implementation- and platform-dependent; benchmark the exact stack</td></tr>
             <tr><th scope="row">Deterministic by default</th><td>No (RFC 6979 needed)</td><td>No (RFC 6979 needed)</td><td>Yes</td></tr>
             <tr><th scope="row">Nonce reuse catastrophic</th><td class="warn">Yes</td><td class="warn">Yes</td><td class="warn">Yes if forced across different challenges</td></tr>
             <tr><th scope="row">Malleable signatures</th><td>Yes</td><td>Yes</td><td>No</td></tr>

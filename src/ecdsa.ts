@@ -15,6 +15,16 @@ export interface ECDSASignature {
   curve: CurveName;
 }
 
+export class InvalidSignatureNonceError extends Error {
+  readonly component: 'r' | 's';
+
+  constructor(component: 'r' | 's') {
+    super(`invalid nonce: ${component} == 0`);
+    this.name = 'InvalidSignatureNonceError';
+    this.component = component;
+  }
+}
+
 type CurveAPI = typeof secp256k1;
 
 const BYTE_SIZE = 32;
@@ -140,13 +150,13 @@ export async function signWithNonce(
   const rPoint = c.Point.BASE.multiply(nonce).toAffine();
   const r = mod(rPoint.x, n);
   if (r === 0n) {
-    throw new Error('invalid nonce: r == 0');
+    throw new InvalidSignatureNonceError('r');
   }
   const d = bytesToBigInt(keyPair.privateKey);
   const kinv = modInverse(nonce, n);
   const s = mod(kinv * mod(e + r * d, n), n);
   if (s === 0n) {
-    throw new Error('invalid nonce: s == 0');
+    throw new InvalidSignatureNonceError('s');
   }
   return { r, s, curve: keyPair.curve };
 }
@@ -164,8 +174,9 @@ export async function signRandom(
     const k = randomScalar(n);
     try {
       return await signWithNonce(message, keyPair, k);
-    } catch {
-      // Retry on astronomically rare invalid r/s outcomes.
+    } catch (error) {
+      if (!(error instanceof InvalidSignatureNonceError)) throw error;
+      // Retry only the astronomically rare invalid r/s outcomes.
     }
   }
 }

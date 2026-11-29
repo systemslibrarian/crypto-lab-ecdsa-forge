@@ -1,6 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { deterministicNonce, signDeterministic } from '../src/rfc6979';
-import { generateKeyPair, textToBytes, verify } from '../src/ecdsa';
+import {
+  createDeterministicNonceSourceFromDigest,
+  deterministicNonce,
+  deterministicNonceFromDigest,
+  signDeterministic,
+} from '../src/rfc6979';
+import {
+  bigIntToBytes,
+  curveOrder,
+  generateKeyPair,
+  InvalidSignatureNonceError,
+  signWithNonce,
+  textToBytes,
+  verify,
+} from '../src/ecdsa';
 
 function hexToBytes(hex: string): Uint8Array {
   const clean = hex.startsWith('0x') ? hex.slice(2) : hex;
@@ -55,4 +68,49 @@ describe('RFC 6979 deterministic nonce', () => {
     const actualK = await deterministicNonce(privateKey, sample, 'p256');
     expect(actualK).toBe(expectedK);
   });
+
+  it('matches the secp256k1 h >= n digest-level vector', async () => {
+    const n = curveOrder('secp256k1');
+    const privateKey = bigIntToBytes(1n);
+    const digest = bigIntToBytes(n + 1n);
+    const expectedK = BigInt(
+      '0x9a409dab05968059da3efb323dc67c96f234571b965fd39810ca0643fbb795ac',
+    );
+
+    expect(await deterministicNonceFromDigest(privateKey, digest, 'secp256k1')).toBe(expectedK);
+  });
+
+  it.each(['r', 's'] as const)(
+    'advances to the next candidate when an in-range nonce produces %s = 0',
+    async (component) => {
+      const key = generateKeyPair('secp256k1');
+      const message = textToBytes(`forced ${component} retry`);
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', message));
+      const expectedSource = await createDeterministicNonceSourceFromDigest(
+        key.privateKey,
+        digest,
+        key.curve,
+      );
+      const first = await expectedSource.next();
+      const second = await expectedSource.next();
+      const retrySource = await createDeterministicNonceSourceFromDigest(
+        key.privateKey,
+        digest,
+        key.curve,
+      );
+      const attempted: bigint[] = [];
+
+      const signature = await signDeterministic(message, key, {
+        nonceCandidates: retrySource,
+        async signAttempt(input, keyPair, nonce) {
+          attempted.push(nonce);
+          if (attempted.length === 1) throw new InvalidSignatureNonceError(component);
+          return signWithNonce(input, keyPair, nonce);
+        },
+      });
+
+      expect(attempted).toEqual([first, second]);
+      expect(await verify(message, signature, key.publicKey, key.curve)).toBe(true);
+    },
+  );
 });

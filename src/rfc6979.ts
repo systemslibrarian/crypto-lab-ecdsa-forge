@@ -1,11 +1,27 @@
 import {
   type CurveName,
   curveOrder,
+  InvalidSignatureNonceError,
   privateKeyToBigInt,
   signWithNonce,
   type ECDSAKeyPair,
   type ECDSASignature,
 } from './ecdsa';
+
+export interface NonceCandidateSource {
+  next(): Promise<bigint>;
+}
+
+export type SignAttempt = (
+  message: Uint8Array,
+  keyPair: ECDSAKeyPair,
+  nonce: bigint,
+) => Promise<ECDSASignature>;
+
+export interface DeterministicSigningOptions {
+  nonceCandidates?: NonceCandidateSource;
+  signAttempt?: SignAttempt;
+}
 
 const HLEN = 32;
 const RLEN = 32;
@@ -82,6 +98,69 @@ async function hmacSha256(key: Uint8Array, data: Uint8Array): Promise<Uint8Array
 }
 
 /**
+ * Instantiate the RFC 6979 Section 3.2 HMAC_DRBG state from a SHA-256 digest.
+ * Each later next() call performs the specified rejection transition first,
+ * so callers can continue after an out-of-range candidate or an ECDSA-invalid
+ * candidate that produces r=0 or s=0.
+ */
+export async function createDeterministicNonceSourceFromDigest(
+  privateKey: Uint8Array,
+  digest: Uint8Array,
+  curve: CurveName,
+): Promise<NonceCandidateSource> {
+  if (digest.length !== HLEN) {
+    throw new Error('RFC 6979 SHA-256 input digest must be 32 bytes');
+  }
+
+  const q = curveOrder(curve);
+  const qlen = bitLength(q);
+  const x = intToBytes(privateKeyToBigInt(privateKey), RLEN);
+  const h1octets = bits2octets(digest, q);
+
+  let v: Uint8Array<ArrayBufferLike> = new Uint8Array(HLEN).fill(0x01);
+  let k: Uint8Array<ArrayBufferLike> = new Uint8Array(HLEN).fill(0x00);
+
+  k = await hmacSha256(k, concatBytes(v, new Uint8Array([0x00]), x, h1octets));
+  v = await hmacSha256(k, v);
+  k = await hmacSha256(k, concatBytes(v, new Uint8Array([0x01]), x, h1octets));
+  v = await hmacSha256(k, v);
+
+  let generatedCandidate = false;
+
+  return {
+    async next(): Promise<bigint> {
+      while (true) {
+        if (generatedCandidate) {
+          k = await hmacSha256(k, concatBytes(v, new Uint8Array([0x00])));
+          v = await hmacSha256(k, v);
+        }
+
+        let t: Uint8Array<ArrayBufferLike> = new Uint8Array(0);
+        while (t.length * 8 < qlen) {
+          v = await hmacSha256(k, v);
+          t = concatBytes(t, v);
+        }
+
+        const nonce = bits2int(t, qlen);
+        generatedCandidate = true;
+        if (nonce > 0n && nonce < q) {
+          return nonce;
+        }
+      }
+    },
+  };
+}
+
+export async function deterministicNonceFromDigest(
+  privateKey: Uint8Array,
+  digest: Uint8Array,
+  curve: CurveName,
+): Promise<bigint> {
+  const source = await createDeterministicNonceSourceFromDigest(privateKey, digest, curve);
+  return source.next();
+}
+
+/**
  * Generate a deterministic nonce k per RFC 6979 Section 3.2.
  *
  * Uses HMAC-SHA-256 with the private key and message hash as inputs.
@@ -93,35 +172,8 @@ export async function deterministicNonce(
   message: Uint8Array,
   curve: CurveName,
 ): Promise<bigint> {
-  const q = curveOrder(curve);
-  const qlen = bitLength(q);
   const h1 = await sha256(message);
-  const x = intToBytes(privateKeyToBigInt(privateKey), RLEN);
-  const h1octets = bits2octets(h1, q);
-
-  let v: Uint8Array<ArrayBufferLike> = new Uint8Array(HLEN).fill(0x01);
-  let k: Uint8Array<ArrayBufferLike> = new Uint8Array(HLEN).fill(0x00);
-
-  k = await hmacSha256(k, concatBytes(v, new Uint8Array([0x00]), x, h1octets));
-  v = await hmacSha256(k, v);
-  k = await hmacSha256(k, concatBytes(v, new Uint8Array([0x01]), x, h1octets));
-  v = await hmacSha256(k, v);
-
-  while (true) {
-    let t: Uint8Array<ArrayBufferLike> = new Uint8Array(0);
-    while (t.length * 8 < qlen) {
-      v = await hmacSha256(k, v);
-      t = concatBytes(t, v);
-    }
-
-    const nonce = bits2int(t, qlen);
-    if (nonce > 0n && nonce < q) {
-      return nonce;
-    }
-
-    k = await hmacSha256(k, concatBytes(v, new Uint8Array([0x00])));
-    v = await hmacSha256(k, v);
-  }
+  return deterministicNonceFromDigest(privateKey, h1, curve);
 }
 
 /**
@@ -131,7 +183,29 @@ export async function deterministicNonce(
 export async function signDeterministic(
   message: Uint8Array,
   keyPair: ECDSAKeyPair,
+  options: DeterministicSigningOptions = {},
 ): Promise<ECDSASignature> {
-  const k = await deterministicNonce(keyPair.privateKey, message, keyPair.curve);
-  return signWithNonce(message, keyPair, k);
+  let nonceCandidates = options.nonceCandidates;
+  if (!nonceCandidates) {
+    const digest = await sha256(message);
+    nonceCandidates = await createDeterministicNonceSourceFromDigest(
+      keyPair.privateKey,
+      digest,
+      keyPair.curve,
+    );
+  }
+  const signAttempt = options.signAttempt ?? signWithNonce;
+
+  while (true) {
+    const nonce = await nonceCandidates.next();
+    try {
+      return await signAttempt(message, keyPair, nonce);
+    } catch (error) {
+      if (!(error instanceof InvalidSignatureNonceError)) throw error;
+      // RFC 6979 §3.2 step h continues the same HMAC_DRBG state when a
+      // candidate is unsuitable. Verified erratum EID 3812 restores the
+      // missing s=0 retry. FIPS 186-5 deterministic ECDSA instead specifies
+      // failure for r=0 or s=0; this function implements the RFC behavior.
+    }
+  }
 }

@@ -648,6 +648,27 @@ test('Exhibit 4: the nonce-reuse attack fails against RFC 6979 and says why', as
   await expect(status).toHaveClass(/ok/);
 });
 
+test('Evidence notes distinguish affine nonce relations and RFC 6979 assumptions', async ({ page }) => {
+  await page.goto('./');
+
+  const affine = page.locator('#exhibit-attack .hint', { hasText: 'Distinct is not sufficient' });
+  await expect(affine).toContainText('k₂ = a·k₁ + b (mod n)');
+  await expect(affine).toContainText('recovery denominator is invertible');
+  await expect(affine.locator('a')).toHaveAttribute('href', 'https://eprint.iacr.org/2025/705');
+
+  const rfc = page.locator('#exhibit-rfc .section-head p').last();
+  await expect(rfc).toContainText('verified erratum EID 3812');
+  await expect(rfc).toContainText('FIPS 186-5 §6.4.1');
+  await expect(rfc).toContainText('instead specifies failure');
+  await expect(rfc).toContainText('additional transcript-security assumption');
+  await expect(rfc).toContainText('no attack on actual HMAC_DRBG');
+
+  const assumptionSource = page.locator('.ref-list a', {
+    hasText: 'Deterministic ECDSA on secp256k1',
+  });
+  await expect(assumptionSource).toHaveAttribute('href', 'https://arxiv.org/abs/2611.18449v1');
+});
+
 // ---------------------------------------------------------------------------
 // Exhibit 5 — In the Wild
 // ---------------------------------------------------------------------------
@@ -658,6 +679,8 @@ test('Exhibit 5: the deployment cards scope ECDSA instead of claiming every chai
   await page.goto('./');
   const tls = page.locator('#exhibit-wild .panel', { hasText: 'TLS Certificates' });
   const bitcoin = page.locator('#exhibit-wild .panel', { hasText: 'Bitcoin (secp256k1)' });
+  const ethereum = page.locator('#exhibit-wild .panel', { hasText: 'Ethereum (secp256k1)' });
+  const passkeys = page.locator('#exhibit-wild .panel', { hasText: 'WebAuthn / Passkeys' });
 
   // RFC 9846 (TLS 1.3) § 9.1 makes rsa_pkcs1_sha256 (for certificates) and
   // ecdsa_secp256r1_sha256 both mandatory to support, so "every HTTPS
@@ -669,4 +692,16 @@ test('Exhibit 5: the deployment cards scope ECDSA instead of claiming every chai
   // signature, so not every Bitcoin spend authorization is ECDSA.
   await expect(bitcoin).toContainText('Schnorr (BIP-340)');
   await expect(bitcoin).not.toContainText('Every spend authorization');
+
+  await expect(ethereum).toContainText('externally owned account authorizes a transaction');
+  await expect(ethereum).toContainText('not separately signed operations');
+  await expect(ethereum).not.toContainText('Each transaction and contract operation');
+
+  await expect(passkeys).toContainText('user presence or local verification');
+  await expect(passkeys).toContainText('biometric is not the signature');
+  await expect(passkeys).not.toContainText('Biometric unlock signs');
+
+  const speed = page.locator('#exhibit-compare tr', { hasText: 'Signing speed' });
+  await expect(speed).toContainText('Implementation- and platform-dependent');
+  await expect(speed).not.toContainText('Faster');
 });
