@@ -124,22 +124,37 @@ jobs:
       pull-requests: write
       actions: write   # required by the deploy dispatch; without it gh workflow run 403s
     steps:
+      # Execute the policy from the trusted base, never the proposed PR tree.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - id: meta
         uses: dependabot/fetch-metadata@v3
+      - name: Keep the shared classroom runner on its reviewed pin
+        id: runner_pin
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$HEAD_SHA"
+          node scripts/check-runner-pin.mjs --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       # Majors wait for a human. `needs:` above already required the whole gate
       # to pass, and that gate judges whether a bump works far better than its
       # version number does -- but a green gate is not consent to a breaking
       # change, so a semver-major is left open for someone to look at. Minor and
       # patch still merge themselves.
       - name: Merge any bump whose gate went green
-        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        if: steps.meta.outputs.update-type != 'version-update:semver-major' && steps.runner_pin.outputs.unchanged == 'true'
         # Retry: a sibling PR merging first moves main underneath us and GitHub
         # rejects with "Base branch was modified". That is benign, so try again
         # rather than failing the run over a race.
         run: |
           merged=""
           for attempt in 1 2 3; do
-            if gh pr merge --squash --delete-branch "$PR_URL"; then
+            if gh pr merge --squash --delete-branch --match-head-commit "$HEAD_SHA" "$PR_URL"; then
               merged=1
               break
             fi
@@ -160,4 +175,5 @@ jobs:
             || echo "::warning::deploy dispatch failed; run deploy.yml by hand"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
