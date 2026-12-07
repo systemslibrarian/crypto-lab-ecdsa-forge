@@ -1104,3 +1104,34 @@ details#attack-detail[open] summary {
 .cl-hero-why-label{display:block;font-size:.68rem;font-weight:700;letter-spacing:.14em;color:var(--accent);}
 .cl-hero-why-text{margin:.35rem 0 0;font-size:.95rem;line-height:1.5;color:var(--text);}
 @media (max-width:640px){.cl-hero{flex-direction:column;}.cl-hero-why{flex-basis:auto;width:100%;}.cl-hero-main{flex-basis:auto;min-width:0;}}
+
+/* Student Attack Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
+#attack-challenge.student-workspace {
+  --student-bg: var(--bg-0);
+  --student-bg-raised: var(--bg-1);
+  --student-surface: var(--bg-1);
+  --student-surface-2: var(--bg-2);
+  --student-surface-3: var(--bg-0);
+  --student-border: var(--line);
+  --student-border-strong: var(--line-strong);
+  --student-text: var(--ink-0);
+  --student-text-dim: var(--ink-1);
+  --student-text-muted: var(--ink-2);
+  --student-accent: var(--pub);
+  --student-accent-hover: #8be9ff;
+  --student-accent-ink: var(--bg-0);
+  --student-neutral: var(--ink-1);
+  --student-neutral-bg: var(--bg-2);
+  --student-warning: var(--gold);
+  --student-warning-bg: var(--bg-0);
+  --student-alarm: var(--bad);
+  --student-alarm-bg: var(--bg-0);
+  --student-alarm-ink: var(--bad);
+  --student-ok: var(--ok);
+  --student-ok-bg: var(--bg-0);
+  --student-ok-ink: var(--ok);
+  --student-mono: var(--mono);
+  --student-display: var(--sans);
+  min-width: 0;
+}
+:where(#attack-challenge.student-workspace) button { width: auto; margin-top: 0; }

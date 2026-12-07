@@ -62,8 +62,24 @@ jobs:
           # Build needs tsc/vite (devDeps) but not Playwright's browsers.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
+      - name: Reviewed shared runner pin policy
+        run: |
+          node --test tests/runner-pin.node.mjs
+          node scripts/check-runner-pin.mjs
+
       - name: Unit tests (crypto core — Vitest, KAT + property tests)
         run: npm test
+
+      - name: Student challenge scorer and game mutations
+        run: npm run test:student-mutations
+
+      - name: Upload student challenge mutation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: student-challenge-mutations
+          path: test-results/student-challenge-mutations.json
+          if-no-files-found: ignore
 
       - name: Build
         run: npm run build

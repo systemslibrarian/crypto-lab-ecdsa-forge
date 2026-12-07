@@ -20,6 +20,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # The shared student runner advances only through a reviewed full-SHA change.
+    # No versions/update-types filter: exclude every npm update for this package.
+    ignore:
+      - dependency-name: "crypto-lab-hidden-bit"
     groups:
       npm-minor-and-patch:
         patterns:

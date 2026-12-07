@@ -26,6 +26,7 @@ import {
 } from './toycurve';
 import { X_MIN, addReal, curveY, type RealPoint } from './realcurve';
 import { CITATIONS, GLOSSARY } from './content';
+import { mountKeyChallenge } from './student-challenge';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('App root not found');
@@ -370,7 +371,7 @@ const html = `
 
       <article class="panel math-panel">
         <h3>Why it works: two equations, two unknowns</h3>
-        <pre class="math">Same nonce k, same key d, two messages:
+        <pre class="math" tabindex="0" role="region" aria-label="Nonce-reuse derivation">Same nonce k, same key d, two messages:
   s₁ = k⁻¹(e₁ + r·d)   ⇒   s₁·k = e₁ + r·d
   s₂ = k⁻¹(e₂ + r·d)   ⇒   s₂·k = e₂ + r·d
 
@@ -427,7 +428,7 @@ Back-substitute:
         </ol>
         <details id="attack-detail">
           <summary>Show the full 256-bit values</summary>
-          <pre class="math" id="attack-fullnums">Run the compromise to populate.</pre>
+          <pre class="math" id="attack-fullnums" tabindex="0" role="region" aria-label="Full recovered values">Run the compromise to populate.</pre>
         </details>
       </article>
 
@@ -556,6 +557,10 @@ Back-substitute:
 `;
 
 app.innerHTML = html;
+{
+  const main = app.querySelector('main');
+  if (main) mountKeyChallenge(main, main.querySelector('#reference'));
+}
 
 const getById = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);

@@ -78,3 +78,19 @@ Educational demo repository.
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Attack Challenge
+
+Students write their own key-recovery program in JavaScript, in the shared
+Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
+commit). Each game gives the program a fresh secp256k1 key and up to four
+signatures on messages it chooses. It wins only if its answer d satisfies
+d·G = public key.
+
+- **Nonce reuse:** two signatures and two lines of algebra recover every key.
+- **Related nonces (k, k + 1, …):** the reuse program scores 0, and a program
+  that eliminates the known step scores 1.
+- **RFC 6979 control:** both programs score 0.
+
+The game, the predictions and the checker's 13 tested mutations are in
+[docs/attack-challenge.md](docs/attack-challenge.md).
