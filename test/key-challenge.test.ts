@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { bigIntToBytes, curveOrder, hashMessage, verify } from '../src/ecdsa';
 import { signDeterministic } from '../src/rfc6979';
@@ -26,7 +27,7 @@ function scripted(...blocks: Uint8Array[]): KeyPlatform {
 
 const big = (h: string) => BigInt('0x' + h);
 const pub = (d: bigint) => secp256k1.getPublicKey(bigIntToBytes(d, 32));
-const compile = (src: string) => new Function(`${src}\nreturn attack;`)() as (o: unknown) => Promise<string>;
+const compile = (src: string) => new Function(`${src}\nreturn recover;`)() as (o: unknown) => Promise<Uint8Array>;
 
 async function play(policy: NoncePolicy, src: string, seed: number): Promise<boolean> {
   const game = await createKeyChallenge(policy, seeded(seed));
@@ -39,6 +40,31 @@ describe('key-recovery challenger', () => {
     expect(curveOrder('secp256k1')).toBe(N);
     const d = sampleScalar(scripted(bigIntToBytes(N, 32), new Uint8Array(32), bigIntToBytes(7n, 32)));
     expect(d).toBe(7n);
+  });
+
+  it('reproduces the shared browser/Python oracle fixtures, including multi-block messages', async () => {
+    const fixtures = JSON.parse(readFileSync('python/fixtures/oracle-fixtures.json', 'utf8')) as {
+      cases: {
+        policy: NoncePolicy;
+        private_key_hex: string;
+        first_nonce_hex: string | null;
+        messages_hex: string[];
+        challenge: { curve: string; n: string; publicKey: string };
+        signatures: { z: string; r: string; s: string }[];
+      }[];
+    };
+    for (const fixture of fixtures.cases) {
+      const blocks = [bigIntToBytes(big(fixture.private_key_hex), 32)];
+      if (fixture.first_nonce_hex) blocks.push(bigIntToBytes(big(fixture.first_nonce_hex), 32));
+      const game = await createKeyChallenge(fixture.policy, scripted(...blocks));
+      expect(await game.oracles.challenge(null), fixture.policy).toEqual(fixture.challenge);
+      const observed = [] as unknown[];
+      for (const message of fixture.messages_hex) {
+        expect(message.length / 2).toBeGreaterThan(64);
+        observed.push(await game.oracles.sign(Uint8Array.from(Buffer.from(message, 'hex'))));
+      }
+      expect(observed, fixture.policy).toEqual(fixture.signatures);
+    }
   });
 
   it('accepts exactly the private key, checked through d·G', () => {
@@ -69,7 +95,7 @@ describe('key-recovery challenger', () => {
     const a = await game.oracles.sign(new Uint8Array([1])) as { z: string; r: string; s: string };
     const b = await game.oracles.sign(new Uint8Array([2])) as { z: string; r: string; s: string };
     expect(a.r).not.toBe(b.r);
-    const d = big((game.finish('1').record as { d: string }).d);
+    const d = sampleScalar(seeded(2));
     const m = (x: bigint) => ((x % N) + N) % N;
     const kOf = (sig: { z: string; r: string; s: string }) => {
       const s = big(sig.s); let [r0, r1, t0, t1] = [s, N, 1n, 0n];
@@ -82,7 +108,7 @@ describe('key-recovery challenger', () => {
   it('rfc6979 returns the RFC 6979 signature of the lab’s own signer', async () => {
     const game = await createKeyChallenge('rfc6979', seeded(3));
     const sig = await game.oracles.sign(new Uint8Array([9, 9])) as { r: string; s: string };
-    const d = big((game.finish('1').record as { d: string }).d);
+    const d = sampleScalar(seeded(3));
     const expected = await signDeterministic(new Uint8Array([9, 9]), { privateKey: bigIntToBytes(d, 32), publicKey: pub(d), curve: 'secp256k1' });
     expect(big(sig.r)).toBe(expected.r);
     expect(big(sig.s)).toBe(expected.s);
@@ -101,21 +127,38 @@ describe('key-recovery challenger', () => {
       await expect(game.oracles.sign(bad)).rejects.toThrow();
     }
     const g2 = await createKeyChallenge('counter', seeded(5));
-    await expect(g2.oracles.challenge(1)).rejects.toThrow('Call challenge(null).');
-    for (const bad of ['ABC', '0x12', '', 'a'.repeat(65), 12]) {
+    await expect(g2.oracles.challenge(1)).rejects.toThrow('Call challenge(None).');
+    for (const bad of [new Uint8Array(), new Uint8Array(31), new Uint8Array(33), 'bytes', 12]) {
       const g = await createKeyChallenge('reuse', seeded(6));
-      expect(() => g.parseResult(bad)).toThrow('Return the private key as 1 to 64 lowercase hexadecimal digits.');
+      expect(() => g.parseResult(bad)).toThrow('recover must return exactly 32 big-endian private-key bytes.');
     }
+  });
+
+  it('publishes the public challenge exactly once and keeps the failure sticky', async () => {
+    const game = await createKeyChallenge('reuse', seeded(61));
+    await game.oracles.challenge(null);
+    await expect(game.oracles.challenge(null)).rejects.toThrow('exactly once');
+    await expect(game.oracles.sign(new Uint8Array([1]))).rejects.toThrow('exactly once');
   });
 
   it('does not score an answer while a signature is outstanding, and closes after finish', async () => {
     const game = await createKeyChallenge('reuse', seeded(7));
     const inflight = game.oracles.sign(new Uint8Array([1]));
-    expect(() => game.finish('1')).toThrow('Await every oracle query before returning an answer.');
+    expect(() => game.finish(bigIntToBytes(1n, 32))).toThrow('Await every oracle query before returning an answer.');
     await expect(inflight).rejects.toThrow('Await every oracle query before returning an answer.');
     const g2 = await createKeyChallenge('reuse', seeded(8));
-    g2.finish('1');
+    g2.finish(bigIntToBytes(1n, 32));
     await expect(g2.oracles.sign(new Uint8Array([1]))).rejects.toThrow('This game is already closed.');
+  });
+
+  it('does not export the private scalar, nonce state or random state', async () => {
+    const game = await createKeyChallenge('reuse', seeded(62));
+    const outcome = game.finish(bigIntToBytes(1n, 32));
+    const serialized = JSON.stringify({ detail: outcome.detail, record: outcome.record });
+    expect(serialized).not.toContain('private');
+    expect(serialized).not.toContain('nonce');
+    expect(serialized).not.toContain('random');
+    expect(outcome.record).toEqual({ policy: 'reuse', signatures: 0, answerBytes: 32 });
   });
 
   it('presents the same shape and the same errors in every policy', async () => {

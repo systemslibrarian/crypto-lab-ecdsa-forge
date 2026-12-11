@@ -5,16 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:a11y": "playwright test",
+    "test:python": "python3 -m unittest discover -s python/tests -v",
     "test:student-mutations": "node mutations/check-student-challenge.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
+    "@types/node": "^26.0.0",
     "playwright": "^1.62.1",
     "typescript": "~7.0.2",
     "vite": "^8.4.1",
@@ -22,6 +24,6 @@
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",
-    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6"
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8"
   }
 }

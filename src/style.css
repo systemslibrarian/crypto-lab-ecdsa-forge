@@ -109,10 +109,38 @@ body {
 }
 
 #app {
+  --accent: var(--pub);
   max-width: var(--maxw);
   margin: 0 auto;
   padding: 0 1.2rem 2rem;
 }
+
+.challenge-callout {
+  margin: -0.7rem 0 1.2rem;
+  padding: 0.78rem 0.95rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--pub) 10%, var(--surface));
+}
+
+.challenge-callout a {
+  color: var(--pub);
+  font-weight: 800;
+}
+
+.lecture-reading {
+  margin: 1.2rem 0 0;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.lecture-reading h2 { margin-top: 0; }
+.lecture-reading li + li { margin-top: 0.9rem; }
+.lecture-reading a { color: var(--pub); }
+.reading-refs { display: block; color: var(--pub); font-weight: 800; }
+.reading-why { margin: 0.25rem 0 0; color: var(--ink-1); }
 
 /* ---------- Accessibility helpers ---------- */
 .sr-only {
@@ -1105,8 +1133,8 @@ details#attack-detail[open] summary {
 .cl-hero-why-text{margin:.35rem 0 0;font-size:.95rem;line-height:1.5;color:var(--text);}
 @media (max-width:640px){.cl-hero{flex-direction:column;}.cl-hero-why{flex-basis:auto;width:100%;}.cl-hero-main{flex-basis:auto;min-width:0;}}
 
-/* Student Attack Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
-#attack-challenge.student-workspace {
+/* Student Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
+#challenge.student-workspace {
   --student-bg: var(--bg-0);
   --student-bg-raised: var(--bg-1);
   --student-surface: var(--bg-1);
@@ -1118,7 +1146,7 @@ details#attack-detail[open] summary {
   --student-text-dim: var(--ink-1);
   --student-text-muted: var(--ink-2);
   --student-accent: var(--pub);
-  --student-accent-hover: #8be9ff;
+  --student-accent-hover: var(--pub);
   --student-accent-ink: var(--bg-0);
   --student-neutral: var(--ink-1);
   --student-neutral-bg: var(--bg-2);
@@ -1134,4 +1162,4 @@ details#attack-detail[open] summary {
   --student-display: var(--sans);
   min-width: 0;
 }
-:where(#attack-challenge.student-workspace) button { width: auto; margin-top: 0; }
+:where(#challenge.student-workspace) button { width: auto; margin-top: 0; }

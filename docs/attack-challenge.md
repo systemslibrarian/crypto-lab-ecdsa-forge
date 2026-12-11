@@ -1,19 +1,19 @@
-# Attack Challenge: recover an ECDSA private key from signatures
+# Challenge: recover an ECDSA private key from signatures
 
-Worksheet for instructors and students. The challenge is the **Attack Challenge**
-section of the live page, above the reference. It runs in the shared Crypto Lab
-student runner (`crypto-lab-hidden-bit`), pinned at a reviewed commit.
+Worksheet for instructors and students. The **Challenge** is the final exhibit
+on the live page. It runs student Python in the shared Crypto Lab runner,
+pinned to release `2026.12.10.1` with self-hosted Pyodide `314.0.8`.
 
 ## The game
 
 This is a key-search game, not a guessing game.
 
 1. Each game draws a fresh secp256k1 key pair, with d uniform in [1, n − 1].
-2. The program calls `challenge(null)` and receives the curve name, n and the
+2. The program calls `challenge(None)` once and receives the curve name, n and the
    compressed public key.
 3. It may call `sign(bytes)` up to four times. Each call returns the hash z
    that ECDSA signs, and the signature (r, s).
-4. It returns a private key as lowercase hex.
+4. It returns the private scalar as exactly 32 big-endian bytes.
 5. **It wins if d·G equals the public key.** The answer is checked by scalar
    multiplication, not by comparing against a stored value.
 
@@ -56,6 +56,14 @@ repeated nonce.
   lengths.
 - **The worked programs** meet the predictions above on seeded games.
 
-`npm run test:student-mutations` applies 13 mutations to the challenger. Each
+`npm run test:student-mutations` applies 15 mutations to the challenger. Each
 must be caught by its named owning assertion. The evidence is in
 `docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
+
+## Further reading
+
+- **What Is ECDSA?; The Math You Can See; The Nonce-Reuse Attack; Challenge.** Certicom Research, “SEC 1: Elliptic Curve Cryptography,” Version 1.0, Standards for Efficient Cryptography, 2000, pp. 37–39. [Official source (no DOI)](https://www.secg.org/SEC1-Ver-1.0.pdf).
+- **What Is ECDSA?; RFC 6979 Deterministic Nonces.** National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS PUB 186-5, 2023, pp. 24–25. [doi:10.6028/nist.fips.186-5](https://doi.org/10.6028/nist.fips.186-5).
+- **RFC 6979 Deterministic Nonces; Challenge.** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, RFC Editor, 2013, pp. 10–12 and 33. [doi:10.17487/rfc6979](https://doi.org/10.17487/rfc6979).
+- **The Nonce-Reuse Attack; Challenge.** Jamie Gilchrist, William J. Buchanan and Keir Finlow-Bates, “Breaking ECDSA with Two Affinely Related Nonces,” Cryptology ePrint Archive, Report 2025/705, 2025, pp. 6–7. [Official source (no DOI)](https://eprint.iacr.org/2025/705).
+- **RFC 6979 Deterministic Nonces.** Ilia Prosianoi, “Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations,” arXiv:2611.18449v1, 2026, pp. 1–3 and 16–21. [doi:10.48550/arXiv.2611.18449](https://doi.org/10.48550/arXiv.2611.18449) (DataCite record; Crossref has no record for this registrar).

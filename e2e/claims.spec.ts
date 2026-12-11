@@ -666,7 +666,7 @@ test('Evidence notes distinguish affine nonce relations and RFC 6979 assumptions
   const assumptionSource = page.locator('.ref-list a', {
     hasText: 'Deterministic ECDSA on secp256k1',
   });
-  await expect(assumptionSource).toHaveAttribute('href', 'https://arxiv.org/abs/2611.18449v1');
+  await expect(assumptionSource).toHaveAttribute('href', 'https://doi.org/10.48550/arXiv.2611.18449');
 });
 
 // ---------------------------------------------------------------------------

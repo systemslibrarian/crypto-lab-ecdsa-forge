@@ -27,6 +27,7 @@ import {
 import { X_MIN, addReal, curveY, type RealPoint } from './realcurve';
 import { CITATIONS, GLOSSARY } from './content';
 import { mountKeyChallenge } from './student-challenge';
+import { readingSectionMarkup, readingSources } from './reading';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('App root not found');
@@ -263,6 +264,16 @@ function renderToyAttack(
   return { html, summary };
 }
 
+const readingOwnedCitationIds = new Set([
+  'fips186-5',
+  'sec1',
+  'rfc6979',
+  'rfc6979-assumption',
+  'fips186-5-deterministic-failure',
+  'affine-nonces',
+]);
+const additionalCitations = CITATIONS.filter((citation) => !readingOwnedCitationIds.has(citation.id));
+
 const html = `
   <nav class="topbar" aria-label="Lab navigation">
     <!-- aria-label is load-bearing: .brand-text is display:none under 720px,
@@ -279,6 +290,7 @@ const html = `
       <li><a href="#exhibit-wild">In the Wild</a></li>
       <li><a href="#exhibit-compare">vs Ed25519</a></li>
       <li><a href="#reference">Reference</a></li>
+      <li><a href="#challenge">Challenge</a></li>
     </ul>
   </nav>
 
@@ -295,6 +307,8 @@ const html = `
         <p class="cl-hero-why-text">ECDSA can authenticate TLS certificates, Bitcoin and Ethereum transactions, SSH sessions, and passkey assertions. A single repeated nonce — from a weak RNG or a bug — has drained real wallets and cracked consoles. Correct deterministic nonce derivation avoids dependence on fresh randomness for each signature. Bugs, faults, and side channels still matter.</p>
       </aside>
     </header>
+
+    <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
     <section class="exhibit" id="exhibit-1" aria-labelledby="exhibit-1-title">
       <div class="section-head">
@@ -531,7 +545,17 @@ Back-substitute:
       <article class="panel refs">
         <h3>Primary sources</h3>
         <ul class="ref-list">
-          ${CITATIONS.map(
+          ${readingSources().map(
+            ({ paper, exhibits, notes }) => `<li data-paper-id="${paper.library}">
+              <a href="${paper.doi ? `https://doi.org/${paper.doi}` : paper.url}" target="_blank" rel="noopener noreferrer">${paper.cite}</a>
+              <span class="ref-meta">${exhibits.join(' · ')} · Catalog ${paper.library}</span>
+              <span class="ref-note">${notes.join(' ')}</span>
+            </li>`,
+          ).join('')}
+        </ul>
+        <h3>Additional verified sources</h3>
+        <ul class="ref-list">
+          ${additionalCitations.map(
             (c) => `<li>
               <a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.title}</a>
               <span class="ref-meta">${c.source} · ${c.year}</span>
@@ -542,7 +566,11 @@ Back-substitute:
       </article>
     </section>
 
+    <section class="exhibit" id="challenge" aria-label="Challenge"></section>
+
   </main>
+
+  <section class="lecture-reading" id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
 
   <footer class="page-footer">
       <p>Related demos:
@@ -559,8 +587,20 @@ Back-substitute:
 app.innerHTML = html;
 {
   const main = app.querySelector('main');
-  if (main) mountKeyChallenge(main, main.querySelector('#reference'));
+  if (main) mountKeyChallenge(main);
 }
+
+const reading = document.getElementById('lecture-reading');
+if (!reading) throw new Error('Missing Further reading section.');
+reading.innerHTML = readingSectionMarkup();
+
+const redirectLegacyChallengeHash = (): void => {
+  if (location.hash !== '#attack-challenge' && location.hash !== '#student-adversary') return;
+  history.replaceState(null, '', '#challenge');
+  document.getElementById('challenge')?.scrollIntoView({ block: 'start' });
+};
+redirectLegacyChallengeHash();
+window.addEventListener('hashchange', redirectLegacyChallengeHash);
 
 const getById = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);

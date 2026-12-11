@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Python practice-kit caches
+__pycache__/
+*.py[cod]
+
 # Playwright
 /test-results/
 /playwright-report/

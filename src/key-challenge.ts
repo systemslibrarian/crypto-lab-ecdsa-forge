@@ -1,5 +1,5 @@
 /**
- * Key-recovery challenge for the student Attack Challenge (GAME-SEARCH).
+ * Key-recovery game for the student Challenge (GAME-SEARCH).
  *
  * Each game draws a fresh secp256k1 key pair and a signer with a nonce policy.
  * The program may request up to four signatures on messages of its choice and
@@ -53,7 +53,7 @@ function messageBytes(raw: unknown): Uint8Array {
   return raw.slice();
 }
 
-export async function createKeyChallenge(policy: NoncePolicy, platform: KeyPlatform = webPlatform): Promise<StudentGame<string>> {
+export async function createKeyChallenge(policy: NoncePolicy, platform: KeyPlatform = webPlatform): Promise<StudentGame<Uint8Array>> {
   if (!POLICIES.includes(policy)) throw new TypeError('Unknown construction.');
   const d = sampleScalar(platform);
   const keyPair: ECDSAKeyPair = { privateKey: bigIntToBytes(d, 32), publicKey: secp256k1.getPublicKey(bigIntToBytes(d, 32)), curve: CURVE };
@@ -61,6 +61,7 @@ export async function createKeyChallenge(policy: NoncePolicy, platform: KeyPlatf
   const firstNonce = policy === 'rfc6979' ? 0n : sampleScalar(platform);
   const transcript: StudentQuery[] = [];
   let used = 0;
+  let challengeUsed = false;
   let pending = 0;
   let closed = false;
   let failure: Error | undefined;
@@ -72,18 +73,20 @@ export async function createKeyChallenge(policy: NoncePolicy, platform: KeyPlatf
     if (failure) throw failure;
     if (closed) throw new Error('This game is already closed.');
   };
-  const parseResult = (raw: unknown): string => {
+  const parseResult = (raw: unknown): Uint8Array => {
     checkOpen();
-    if (typeof raw !== 'string' || !/^[0-9a-f]{1,64}$/.test(raw)) {
-      return fail(new TypeError('Return the private key as 1 to 64 lowercase hexadecimal digits.'));
+    if (!(raw instanceof Uint8Array) || raw.length !== 32) {
+      return fail(new TypeError('recover must return exactly 32 big-endian private-key bytes.'));
     }
-    return raw;
+    return raw.slice();
   };
   return {
     oracles: Object.freeze({
       challenge: async (raw: unknown) => {
         checkOpen();
-        if (raw !== null) return fail(new TypeError('Call challenge(null).'));
+        if (raw !== null) return fail(new TypeError('Call challenge(None).'));
+        if (challengeUsed) return fail(new Error('This game publishes the challenge exactly once.'));
+        challengeUsed = true;
         return { curve: CURVE, n: hex64(curveOrder(CURVE)), publicKey: hex(keyPair.publicKey) };
       },
       sign: async (raw: unknown) => {
@@ -116,17 +119,17 @@ export async function createKeyChallenge(policy: NoncePolicy, platform: KeyPlatf
       },
     }),
     parseResult,
-    finish: (answer: string) => {
-      const candidate = BigInt('0x' + parseResult(answer));
+    finish: (answer: Uint8Array) => {
+      const candidate = toBig(parseResult(answer));
       if (pending !== 0) return fail(new Error('Await every oracle query before returning an answer.'));
       closed = true;
       const won = keyMatches(candidate, keyPair.publicKey);
       return {
         won,
         title: won ? 'Private key recovered: d·G matches the public key' : 'Not the private key',
-        detail: won ? `d = ${hex64(d)}` : `Your candidate's d·G is not the public key. The key was ${hex64(d)}.`,
+        detail: won ? 'The returned scalar reproduces the published compressed public key.' : 'The returned scalar does not reproduce the published compressed public key.',
         queries: transcript.map((q) => ({ ...q })),
-        record: { policy, signatures: used, d: hex64(d) },
+        record: { policy, signatures: used, answerBytes: answer.length },
       };
     },
     dispose: () => { closed = true; },

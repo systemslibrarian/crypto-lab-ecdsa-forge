@@ -7,7 +7,7 @@
  *
  * Writes test-results/student-challenge-mutations.json as evidence.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -19,6 +19,12 @@ const temporary = mkdtempSync(join(tmpdir(), 'ecdsa-forge-challenge-mutations-')
 const C = "src/key-challenge.ts";
 const TESTS = ["test/key-challenge.test.ts"];
 const digest = (text) => createHash('sha256').update(text).digest('hex');
+const productionBundle = () => {
+  const entries = readdirSync(join(temporary, 'dist/assets')).filter((name) => /^index-[^.]+\.js$/.test(name));
+  if (entries.length !== 1) throw new Error(`Expected one index-<hash>.js production entry, found ${entries.join(', ') || 'none'}.`);
+  const file = entries[0];
+  return { file, sha256: digest(readFileSync(join(temporary, 'dist/assets', file)) ) };
+};
 const originals = Object.fromEntries([C].map((file) => [file, readFileSync(join(root, file), 'utf8')]));
 const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages['node_modules/crypto-lab-hidden-bit'];
 
@@ -33,10 +39,12 @@ const owners = {
   "fifth signature permitted": "refuses a fifth signature and stays failed",
   "forgotten sticky failure": "refuses a fifth signature and stays failed",
   "oversize message accepted": "rejects malformed requests and answers with exact messages",
-  "uppercase answer accepted": "rejects malformed requests and answers with exact messages",
+  "31-byte answer accepted": "rejects malformed requests and answers with exact messages",
+  "second challenge permitted": "publishes the public challenge exactly once and keeps the failure sticky",
   "scored with a signature outstanding": "does not score an answer while a signature is outstanding, and closes after finish",
   "game stays open after finish": "does not score an answer while a signature is outstanding, and closes after finish",
   "control publishes a different key encoding": "presents the same shape and the same errors in every policy",
+  "result record exports the private scalar": "does not export the private scalar, nonce state or random state",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -50,16 +58,19 @@ const mutations = [
   ["fifth signature permitted", [[C, "if (used >= SIGNATURE_LIMIT) throw", "if (used > SIGNATURE_LIMIT) throw"]]],
   ["forgotten sticky failure", [[C, "if (failure) throw failure;", "if (false) throw failure;"]]],
   ["oversize message accepted", [[C, "raw.length > MAX_MESSAGE_BYTES)", "raw.length > MAX_MESSAGE_BYTES + 1)"]]],
-  ["uppercase answer accepted", [[C, "/^[0-9a-f]{1,64}$/.test(raw)", "/^[0-9a-f]{1,64}$/i.test(raw)"]]],
+  ["31-byte answer accepted", [[C, "raw.length !== 32", "raw.length !== 31"]]],
+  ["second challenge permitted", [[C, "if (challengeUsed) return fail", "if (false && challengeUsed) return fail"]]],
   ["scored with a signature outstanding", [[C, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
   ["control publishes a different key encoding", [[C, "publicKey: hex(keyPair.publicKey) };", "publicKey: policy === 'rfc6979' ? hex(secp256k1.getPublicKey(keyPair.privateKey, false)) : hex(keyPair.publicKey) };"]]],
+  ["result record exports the private scalar", [[C, "record: { policy, signatures: used, answerBytes: answer.length },", "record: { policy, signatures: used, answerBytes: answer.length, privateScalar: hex64(d) },"]]],
 ];
 
 const evidence = {
   recordedAt: new Date().toISOString(),
   baselinePassed: 0,
   baselineBuildPassed: false,
+  baselineBundle: null,
   validationCommand: 'npm run build',
   sources: Object.fromEntries(Object.entries(originals).map(([file, text]) => [file, digest(text)])),
   testsSha256: Object.fromEntries(TESTS.map((file) => [file, digest(readFileSync(join(root, file), 'utf8'))])),
@@ -67,6 +78,7 @@ const evidence = {
   sharedRunner: { resolved: lockedRunner.resolved, integrity: lockedRunner.integrity },
   mutations: [],
   restoredPassed: 0,
+  restoredBundle: null,
   restored: false,
   allKilled: false,
 };
@@ -100,6 +112,7 @@ try {
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
   requireBuild('Baseline');
   evidence.baselineBuildPassed = true;
+  evidence.baselineBundle = productionBundle();
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1) throw new Error('Baseline tests must pass before checking mutations.');
   evidence.baselinePassed = baseline.report.numPassedTests;
@@ -112,6 +125,8 @@ try {
       writeFileSync(join(temporary, file), current.replace(before, after));
     }
     requireBuild(`Mutation ${name}`);
+    const mutatedBundle = productionBundle();
+    if (mutatedBundle.sha256 === evidence.baselineBundle.sha256) throw new Error(`SURVIVED BUILD HASH: ${name}`);
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find((test) => test.name.endsWith(owners[name]));
@@ -125,6 +140,8 @@ try {
       otherFailures: result.failedAssertions.filter((t) => t !== owner).map((t) => t.name),
       typecheckPassed: true,
       buildPassed: true,
+      productionBundle: mutatedBundle,
+      productionBundleChanged: true,
       mutatedSha256: Object.fromEntries(edits.map(([file]) => [file, digest(readFileSync(join(temporary, file), 'utf8'))])),
       killed: true,
     });
@@ -132,16 +149,21 @@ try {
   }
   restoreAll();
   requireBuild('Restoration');
+  evidence.restoredBundle = productionBundle();
   const restored = runTests();
   evidence.restoredPassed = restored.report.numPassedTests;
   evidence.restored = restored.code === 0 && evidence.restoredPassed === evidence.baselinePassed
+    && evidence.restoredBundle.sha256 === evidence.baselineBundle.sha256
     && Object.entries(originals).every(([file, text]) => digest(readFileSync(join(temporary, file), 'utf8')) === digest(text)
       && digest(readFileSync(join(root, file), 'utf8')) === digest(text));
   if (!evidence.restored) throw new Error('The restored tests or original source integrity check failed.');
   evidence.allKilled = evidence.mutations.length === mutations.length;
   console.log(`All ${mutations.length} challenger and checker mutations were detected by executed tests; restored source passes ${evidence.restoredPassed} tests.`);
 } finally {
+  const serializedEvidence = JSON.stringify(evidence, null, 2) + '\n';
   mkdirSync(join(root, 'test-results'), { recursive: true });
-  writeFileSync(join(root, 'test-results/student-challenge-mutations.json'), JSON.stringify(evidence, null, 2) + '\n');
+  mkdirSync(join(root, 'docs/evidence'), { recursive: true });
+  writeFileSync(join(root, 'test-results/student-challenge-mutations.json'), serializedEvidence);
+  writeFileSync(join(root, 'docs/evidence/student-challenge-mutations.json'), serializedEvidence);
   rmSync(temporary, { recursive: true, force: true });
 }

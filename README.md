@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Browser-based ECDSA (Elliptic Curve Digital Signature Algorithm) demo with full protocol implementation on secp256k1 (Bitcoin, Ethereum) and P-256 (NIST, TLS). Uses @noble/curves for the field arithmetic — pinned `^2.4.0`, while the library's latest independent audit is "at version 2.3.0, in Aug 2026, by [Trail of Bits]", so the shipped version is one release past it; all ECDSA protocol logic is implemented from scratch in this repository. Demonstrates the critical nonce reuse vulnerability that compromised the Sony PS3, Android Bitcoin wallets, and numerous other systems by performing real private key recovery from two signatures sharing a nonce. Shows RFC 6979 deterministic nonces as mitigation, verified against RFC 6979 Appendix A.2.5 and a digest-level secp256k1 `h >= n` vector.
+Browser-based ECDSA (Elliptic Curve Digital Signature Algorithm) demo with full protocol implementation on secp256k1 (Bitcoin, Ethereum) and P-256 (NIST, TLS). Uses @noble/curves for the field arithmetic — pinned `^2.4.0`, while the library's latest independent audit is "at version 2.3.0, in Aug 2026, by [Trail of Bits]", so the shipped version is one release past it; all ECDSA protocol logic is implemented from scratch in this repository. Demonstrates the critical nonce reuse vulnerability that compromised the Sony PS3, Android Bitcoin wallets, and numerous other systems by performing real private key recovery from two signatures sharing a nonce. Shows RFC 6979 deterministic nonces as mitigation, verified against RFC 6979 Appendix A.2.5 and a digest-level secp256k1 `h >= n` vector. The final **Challenge** lets students write that recovery in Python and measure it against reused, related, and RFC 6979 nonces.
 
 ## When to Use It
 
@@ -17,6 +17,16 @@ Browser-based ECDSA (Elliptic Curve Digital Signature Algorithm) demo with full 
 **[systemslibrarian.github.io/crypto-lab-ecdsa-forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/)**
 
 The demo visualizes ECDSA on both a hand-checkable toy curve and real 256-bit keys: point addition (chord-and-tangent) and the `k·G` walk that makes the discrete-log gap tangible, a transparent two-equations / two-unknowns nonce-reuse attack that recovers a private key live with an explicit recovered-equals-victim proof, and RFC 6979 deterministic nonces shown as the mitigation. Every term is defined and every claim is cited to FIPS 186-5, SEC 1/2, RFC 6979, and the PS3 disclosure.
+
+## Exhibits
+
+1. **What Is ECDSA?** Generate a key, sign, verify, and reject a changed message.
+2. **The Math You Can See.** Compare real-number curve geometry with a complete toy finite-field group.
+3. **The Nonce-Reuse Attack.** Derive and run private-key recovery on toy and real 256-bit keys.
+4. **RFC 6979 Deterministic Nonces.** Compare random and deterministic signing and exercise the control.
+5. **ECDSA in the Wild.** Scope real deployment examples without claiming every protocol operation is ECDSA.
+6. **ECDSA vs Ed25519.** Compare nonce discipline, encodings, and deployment tradeoffs.
+7. **Challenge.** Implement `recover(oracle) -> bytes` in Python and measure exact-key recovery.
 
 ## What Can Go Wrong
 
@@ -53,14 +63,16 @@ npm run dev
 
 - Install: `npm install`
 - Build: `npm run build`
-- Unit tests (Vitest): `npm test`
+- Unit tests (Vitest): `npm test` — 62 tests across 7 files.
   - `test/ecdsa.test.ts` — real 256-bit sign/verify round-trips, forgery rejection, and the modular-arithmetic helpers, on both secp256k1 and P-256.
   - `test/attack.test.ts` — nonce-reuse key recovery equals the victim key exactly, the forged signature verifies under the victim public key, and recovery correctly refuses when nonces differ.
   - `test/rfc6979.test.ts` — deterministic-nonce reproducibility, the RFC 6979 Appendix A.2.5 and secp256k1 `h >= n` known-answer vectors, plus injected RFC/EID 3812 `r = 0` / `s = 0` retry paths that advance to a valid candidate.
   - `test/toycurve.test.ts` — hand-checkable toy-curve group structure, ECDSA, and exhaustive nonce-reuse recovery across all `(d, k, e1, e2)`.
-- Browser gate (Playwright): `npm run test:a11y` — runs both `e2e/` suites against the production build (builds are gated on this in CI).
+- Python kit tests: `npm run test:python` — 5 dependency-free fixture and solution tests.
+- Browser gate (Playwright): `npm run test:a11y` — 29 tests against the production build, including zero axe violations in both themes (builds are gated on this in CI).
   - `e2e/a11y.spec.ts` — axe-core WCAG A/AA scan in both themes, every `<details>` expanded.
   - `e2e/claims.spec.ts` — the page's load-bearing claims, asserted against the rendered DOM: the recovered private key equals the victim key *and* derives the published public key, the captured signatures verify, the toy panel's integers are re-derived independently, every failure path (no key, no signature, tampered message, identical hashes, degenerate nonce, RFC 6979) is reached and explains itself, and the 18 plotted toy points plus 𝒪 account for the claimed order n = 19.
+- Challenge mutations: `npm run test:student-mutations` — 15 source mutations, each killed by its owning test with bundle-hash restoration evidence.
 
 ## Teaching Features
 
@@ -68,6 +80,30 @@ npm run dev
 - **Transparent nonce-reuse attack** — the two-equations / two-unknowns derivation, an interactive toy curve (`y² = x³ + 2x + 2 mod 17`, 18 affine points, prime group order 19) where every value is a hand-checkable small integer, and the same attack run live on real 256-bit keys with full values and an explicit recovered-equals-victim proof. On the toy curve the panel runs the actual verification equation on both captured signatures and on a fresh signature minted with the recovered key, so "the secret is exposed" is shown rather than asserted.
 - **Glossary & primary sources** — every term defined, every claim cited to FIPS 186-5, SEC 1/2, RFC 6979, and the PS3 disclosure.
 - **Accessible & responsive** — skip link, ARIA landmarks/live regions, keyboard-navigable, reduced-motion support, and a mobile layout down to small screens.
+
+## Challenge
+
+Students write `recover(oracle) -> bytes` in Python using shared Challenge release
+`2026.12.10.1` and self-hosted Pyodide `314.0.8`. Each fresh game publishes a
+secp256k1 public key and permits up to four chosen-message signatures. The
+checker accepts exactly 32 big-endian bytes whose scalar reproduces that public
+key; the private scalar, nonce state, random state, and results containing
+secrets are never placed in exports or share links.
+
+- **Nonce reuse:** two signatures and two lines of algebra recover the key.
+- **Related nonces (`k`, `k + 1`, …):** the worked elimination program recovers the key.
+- **RFC 6979 control:** the same programs do not know a usable nonce relation.
+
+The downloadable `python/` kit mirrors the game with `oracle.py`, `run_game.py`,
+starters, worked solutions, shared fixtures, and dependency-free tests.
+
+## Primary Sources
+
+- **What Is ECDSA?; The Math You Can See; The Nonce-Reuse Attack; Challenge.** Certicom Research, “SEC 1: Elliptic Curve Cryptography,” Version 1.0, Standards for Efficient Cryptography, 2000, pp. 37–39. [Official source (no DOI)](https://www.secg.org/SEC1-Ver-1.0.pdf).
+- **What Is ECDSA?; RFC 6979 Deterministic Nonces.** National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS PUB 186-5, 2023, pp. 24–25. [doi:10.6028/nist.fips.186-5](https://doi.org/10.6028/nist.fips.186-5).
+- **RFC 6979 Deterministic Nonces; Challenge.** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, RFC Editor, 2013, pp. 10–12 and 33. [doi:10.17487/rfc6979](https://doi.org/10.17487/rfc6979).
+- **The Nonce-Reuse Attack; Challenge.** Jamie Gilchrist, William J. Buchanan and Keir Finlow-Bates, “Breaking ECDSA with Two Affinely Related Nonces,” Cryptology ePrint Archive, Report 2025/705, 2025, pp. 6–7. [Official source (no DOI)](https://eprint.iacr.org/2025/705).
+- **RFC 6979 Deterministic Nonces.** Ilia Prosianoi, “Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations,” arXiv:2611.18449v1, 2026, pp. 1–3 and 16–21. [doi:10.48550/arXiv.2611.18449](https://doi.org/10.48550/arXiv.2611.18449) (DataCite record; Crossref has no record for this registrar).
 
 ## License
 
@@ -78,19 +114,3 @@ Educational demo repository.
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
-## Attack Challenge
-
-Students write their own key-recovery program in JavaScript, in the shared
-Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
-commit). Each game gives the program a fresh secp256k1 key and up to four
-signatures on messages it chooses. It wins only if its answer d satisfies
-d·G = public key.
-
-- **Nonce reuse:** two signatures and two lines of algebra recover every key.
-- **Related nonces (k, k + 1, …):** the reuse program scores 0, and a program
-  that eliminates the known step scores 1.
-- **RFC 6979 control:** both programs score 0.
-
-The game, the predictions and the checker's 13 tested mutations are in
-[docs/attack-challenge.md](docs/attack-challenge.md).

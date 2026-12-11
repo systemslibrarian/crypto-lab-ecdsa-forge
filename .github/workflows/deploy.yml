@@ -70,6 +70,9 @@ jobs:
       - name: Unit tests (crypto core — Vitest, KAT + property tests)
         run: npm test
 
+      - name: Python home-practice kit
+        run: npm run test:python
+
       - name: Student challenge scorer and game mutations
         run: npm run test:student-mutations
 
@@ -82,7 +85,9 @@ jobs:
           if-no-files-found: ignore
 
       - name: Build
-        run: npm run build
+        run: |
+          printf '{"source_sha":"%s","repository":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" > public/deployment.json
+          npm run build
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
