@@ -9,7 +9,7 @@ Browser-based ECDSA (Elliptic Curve Digital Signature Algorithm) demo with full 
 - Understand why TLS certificates, Bitcoin transactions, and SSH/JWT verification rely on ECDSA.
 - Teach PS3 nonce reuse and Android wallet RNG failures with real math, not simulation.
 - Learn RFC 6979 deterministic nonce derivation and reproducible ECDSA signing behavior.
-- Compare legacy ECDSA pitfalls to safer modern signature defaults like Ed25519.
+- Compare randomized and deterministic nonce handling, encodings and implementation tradeoffs with Ed25519. Neither signature family provides post-quantum protection.
 - Not for production signing libraries; use @noble/curves or platform-native APIs in production.
 
 ## Live Demo
@@ -53,7 +53,7 @@ npm run dev
 
 ## Related Demos
 
-- [crypto-lab-ed25519-forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/) — the safer modern default, with deterministic nonces by construction.
+- [crypto-lab-ed25519-forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/) — EdDSA with deterministic nonces by construction, its own encoding and implementation requirements, and the same broad quantum discrete-log threat.
 - [crypto-lab-nonce-lattice](https://systemslibrarian.github.io/crypto-lab-nonce-lattice/) — recovers ECDSA keys from biased nonces via the hidden number problem and LLL.
 - [crypto-lab-rsa-forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/) — the other classic signature family (RSA, PSS, PKCS#1) and its pitfalls.
 - [crypto-lab-bitcoin-wallet](https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/) — secp256k1 keys in the BIP-32/39 wallet ecosystem ECDSA signs for.
@@ -76,7 +76,7 @@ npm run dev
 
 ## Teaching Features
 
-- **Curve geometry, visualized** — point addition over the reals (chord-and-tangent, plus doubling) and the same group as a finite field of points, with the `k·G` walk that makes the discrete-log gap tangible.
+- **Curve geometry, visualized** — point addition over the reals (chord-and-tangent, plus doubling) and a distinct finite-field group, with the `k·G` walk that makes scalar multiplication tangible. The formula shapes are analogous; the finite-field group uses modular arithmetic and its toy discrete log is easy to recover.
 - **Transparent nonce-reuse attack** — the two-equations / two-unknowns derivation, an interactive toy curve (`y² = x³ + 2x + 2 mod 17`, 18 affine points, prime group order 19) where every value is a hand-checkable small integer, and the same attack run live on real 256-bit keys with full values and an explicit recovered-equals-victim proof. On the toy curve the panel runs the actual verification equation on both captured signatures and on a fresh signature minted with the recovered key, so "the secret is exposed" is shown rather than asserted.
 - **Glossary & primary sources** — every term defined, every claim cited to FIPS 186-5, SEC 1/2, RFC 6979, and the PS3 disclosure.
 - **Accessible & responsive** — skip link, ARIA landmarks/live regions, keyboard-navigable, reduced-motion support, and a mobile layout down to small screens.
@@ -104,6 +104,12 @@ starters, worked solutions, shared fixtures, and dependency-free tests.
 - **RFC 6979 Deterministic Nonces; Challenge.** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, RFC Editor, 2013, pp. 10–12 and 33. [doi:10.17487/rfc6979](https://doi.org/10.17487/rfc6979).
 - **The Nonce-Reuse Attack; Challenge.** Jamie Gilchrist, William J. Buchanan and Keir Finlow-Bates, “Breaking ECDSA with Two Affinely Related Nonces,” Cryptology ePrint Archive, Report 2025/705, 2025, pp. 6–7. [Official source (no DOI)](https://eprint.iacr.org/2025/705).
 - **RFC 6979 Deterministic Nonces.** Ilia Prosianoi, “Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations,” arXiv:2611.18449v1, 2026, pp. 1–3 and 16–21. [doi:10.48550/arXiv.2611.18449](https://doi.org/10.48550/arXiv.2611.18449) (DataCite record; Crossref has no record for this registrar).
+
+The comparison table separates private-key inputs from public-key encodings: [SEC 1 v2.0 §2.3.3](https://www.secg.org/sec1-v2.pdf) specifies the compressed and uncompressed point formats; [RFC 8032 §5.1](https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1) specifies Ed25519. Encoded byte counts are not security-bit counts, and [Shor's algorithm](https://arxiv.org/abs/quant-ph/9508027) threatens the discrete-log basis of both signature families on a sufficiently capable quantum computer.
+
+## Secondary reading
+
+- [Ashutoshkumarsingh: Explaining secp256k1 vs P-256](https://ashutoshkumars1ngh.medium.com/explaining-secp256k1-vs-p-256-secp256r1-7de00ce834a9) (25 January 2026) — a comparison of the two curves. The primary specifications above support exact encodings and nonce rules; its deployment advice predates the December policy changes.
 
 ## License
 

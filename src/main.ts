@@ -128,7 +128,7 @@ function renderContinuousCurve(px: number, doubling: boolean): { svg: string; la
 }
 
 // ---------------------------------------------------------------------------
-// Visualization 2: the same group as a finite field of 18 points (F_17)
+// Visualization 2: a distinct finite-field group with 18 affine points (F_17)
 // ---------------------------------------------------------------------------
 const VD = { size: 340, pad: 22 };
 const vdMap = (v: number): number => VD.pad + (v / (TOY.p - 1)) * (VD.size - 2 * VD.pad);
@@ -352,7 +352,7 @@ const html = `
       <div class="section-head">
         <p class="exhibit-tag" aria-hidden="true">Exhibit 2</p>
         <h2 id="exhibit-geometry-title">The Math You Can See</h2>
-        <p>“Multiply a point by d” means add it to itself d times. Easy forward, infeasible to reverse — that gap (the ECDLP) is the whole security argument.</p>
+        <p>“Multiply a point by d” means add it to itself d times, which double-and-add computes efficiently. Recovering d from G and d·G is the ECDLP. Hardness is an assumption for suitable large subgroups; ECDSA also needs secure hashing, nonce handling and implementation. The toy group below is small enough to search.</p>
       </div>
       <div class="panel-grid">
         <article class="panel">
@@ -371,7 +371,7 @@ const html = `
           <label for="vd-slider">Walk k·G &nbsp;<span class="dim">(scalar multiplication)</span></label>
           <input type="range" id="vd-slider" min="1" max="18" step="1" value="5" />
           <p class="viz-label" id="vd-label"></p>
-          <p class="hint">Note: the two panels use different curves on purpose — the left needs a smooth real-number shape to draw, while this one needs a small <em>prime</em>-order group so the toy attack's modular inverses always exist. The 18 dots are the affine points; counting the point at infinity 𝒪 gives group order <span class="mono">n = 19</span>, which is prime. The group law is identical.</p>
+          <p class="hint">The two panels are different groups: a smooth curve over the real numbers and a small finite-field curve. Their short-Weierstrass addition formulas have the same form, but finite-field division uses a modular inverse. The 18 dots are the affine points; counting the point at infinity 𝒪 gives group order <span class="mono">n = 19</span>, which is prime.</p>
         </article>
       </div>
     </section>
@@ -515,16 +515,18 @@ Back-substitute:
             <tr><th scope="col">Property</th><th scope="col">ECDSA (secp256k1)</th><th scope="col">ECDSA (P-256)</th><th scope="col">Ed25519</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Key size</th><td>256 bits</td><td>256 bits</td><td>256 bits</td></tr>
+            <tr><th scope="row">Private-key input</th><td>32-byte scalar</td><td>32-byte scalar</td><td>32-byte seed</td></tr>
+            <tr><th scope="row">Public-key encoding</th><td>SEC 1: 33 compressed / 65 uncompressed bytes</td><td>SEC 1: 33 compressed / 65 uncompressed bytes</td><td>32 bytes</td></tr>
             <tr><th scope="row">Signature size</th><td>~70 DER / 64 raw</td><td>~70 DER / 64 raw</td><td>64 bytes</td></tr>
             <tr><th scope="row">Signing speed</th><td colspan="3">Implementation- and platform-dependent; benchmark the exact stack</td></tr>
             <tr><th scope="row">Deterministic by default</th><td>No (RFC 6979 needed)</td><td>No (RFC 6979 needed)</td><td>Yes</td></tr>
             <tr><th scope="row">Nonce reuse catastrophic</th><td class="warn">Yes</td><td class="warn">Yes</td><td class="warn">Yes if forced across different challenges</td></tr>
             <tr><th scope="row">Malleable signatures</th><td>Yes</td><td>Yes</td><td>No</td></tr>
-            <tr><th scope="row">Best use today</th><td>Bitcoin / Ethereum interoperability</td><td>TLS, JWT, WebAuthn compatibility</td><td>New systems when possible</td></tr>
+            <tr><th scope="row">Compatibility examples</th><td>Bitcoin / Ethereum ECDSA</td><td>TLS, JWT, WebAuthn</td><td>SSH and Ed25519 signature protocols</td></tr>
           </tbody>
         </table>
       </article>
+      <p class="hint">Key encodings are storage formats, not security-bit counts. <a href="https://www.secg.org/sec1-v2.pdf">SEC 1 §2.3.3</a> defines the point formats; <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1">RFC 8032 §5.1</a> defines Ed25519. These schemes have roughly 128-bit classical targets under their assumptions; none is post-quantum. <a href="https://arxiv.org/abs/quant-ph/9508027">Shor's discrete-log algorithm</a> applies on a sufficiently capable quantum computer. The compatibility examples are not a recommendation to deploy a classical-only system.</p>
       <p class="hint">Ed25519’s deterministic derivation prevents the usual fresh-RNG nonce failure. If a bug or fault forces reuse of the same secret nonce under one signing key across distinct challenges, the signing scalar can still be recovered. Repeating an identical deterministic signature is a different case.</p>
     </section>
 
@@ -563,6 +565,8 @@ Back-substitute:
             </li>`,
           ).join('')}
         </ul>
+        <h3>Secondary explanation</h3>
+        <p><a href="https://ashutoshkumars1ngh.medium.com/explaining-secp256k1-vs-p-256-secp256r1-7de00ce834a9">Ashutoshkumarsingh: Explaining secp256k1 vs P-256</a> (25 January 2026) compares the two curves. Use the primary specifications above for exact encodings and nonce rules; the article's deployment advice predates the December policy changes.</p>
       </article>
     </section>
 
