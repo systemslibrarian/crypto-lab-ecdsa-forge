@@ -526,7 +526,7 @@ Back-substitute:
           </tbody>
         </table>
       </article>
-      <p class="hint">Key encodings are storage formats, not security-bit counts. <a href="https://www.secg.org/sec1-v2.pdf">SEC 1 §2.3.3</a> defines the point formats; <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1">RFC 8032 §5.1</a> defines Ed25519. These schemes have roughly 128-bit classical targets under their assumptions; none is post-quantum. <a href="https://arxiv.org/abs/quant-ph/9508027">Shor's discrete-log algorithm</a> applies on a sufficiently capable quantum computer. The compatibility examples are not a recommendation to deploy a classical-only system.</p>
+      <p class="hint">Key encodings are storage formats, not security-bit counts. <a href="https://www.secg.org/sec1-v2.pdf">SEC 1 §2.3.3</a> defines the point formats; <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1">RFC 8032 §5.1</a> defines Ed25519. These schemes have roughly 128-bit classical targets under their assumptions; none is post-quantum. <a href="https://arxiv.org/abs/quant-ph/9508027">Shor's discrete-log algorithm</a> applies on a sufficiently capable quantum computer. Quantum computers already exist. Using one to compromise deployed signatures would require far more reliable computation. The compatibility examples are not a recommendation to deploy a classical-only system.</p>
       <p class="hint">Ed25519’s deterministic derivation prevents the usual fresh-RNG nonce failure. If a bug or fault forces reuse of the same secret nonce under one signing key across distinct challenges, the signing scalar can still be recovered. Repeating an identical deterministic signature is a different case.</p>
     </section>
 
