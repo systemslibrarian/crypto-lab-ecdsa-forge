@@ -1163,3 +1163,6 @@ details#attack-detail[open] summary {
   min-width: 0;
 }
 :where(#challenge.student-workspace) button { width: auto; margin-top: 0; }
+
+/* Comparison panels may shrink below their text’s intrinsic minimum width. */
+.compare-grid > .panel-inner { min-width: 0; overflow-wrap: anywhere; }
