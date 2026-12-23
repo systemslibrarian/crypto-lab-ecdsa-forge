@@ -48,7 +48,7 @@ export function keyMatches(candidate: bigint, publicKey: Uint8Array): boolean {
 }
 
 function messageBytes(raw: unknown): Uint8Array {
-  if (!(raw instanceof Uint8Array)) throw new TypeError('sign expects a Uint8Array message.');
+  if (!(raw instanceof Uint8Array)) throw new TypeError('sign expects bytes.');
   if (raw.length < 1 || raw.length > MAX_MESSAGE_BYTES) throw new RangeError(`A message must have 1 to ${MAX_MESSAGE_BYTES} bytes.`);
   return raw.slice();
 }
@@ -127,7 +127,7 @@ export async function createKeyChallenge(policy: NoncePolicy, platform: KeyPlatf
       return {
         won,
         title: won ? 'Private key recovered: d·G matches the public key' : 'Not the private key',
-        detail: won ? 'The returned scalar reproduces the published compressed public key.' : 'The returned scalar does not reproduce the published compressed public key.',
+        detail: won ? 'Your number d gives the published public key: d·G equals it.' : 'Your number d does not give the published public key: d·G is a different point.',
         queries: transcript.map((q) => ({ ...q })),
         record: { policy, signatures: used, answerBytes: answer.length },
       };

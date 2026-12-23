@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { bigIntToBytes, curveOrder, hashMessage, verify } from '../src/ecdsa';
 import { signDeterministic } from '../src/rfc6979';
 import { createKeyChallenge, keyMatches, sampleScalar, SIGNATURE_LIMIT, type KeyPlatform, type NoncePolicy } from '../src/key-challenge';
-import { COUNTER_ATTACK, REUSE_ATTACK } from '../src/student-challenge';
+import { COUNTER_ATTACK, keyExercises, PYTHON_COUNTER_ATTACK, PYTHON_REUSE_ATTACK, PYTHON_STARTER, REUSE_ATTACK } from '../src/student-challenge';
 
 const N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 
@@ -134,6 +134,35 @@ describe('key-recovery challenger', () => {
     }
   });
 
+  it('accepts messages of 1 and 256 bytes and names each refused message', async () => {
+    for (const size of [1, 256]) {
+      const game = await createKeyChallenge('reuse', seeded(10 + size));
+      const signed = await game.oracles.sign(new Uint8Array(size).fill(7)).then(() => true, () => false);
+      expect(signed, `${size}-byte message`).toBe(true);
+    }
+    for (const [bad, message] of [
+      [new Uint8Array(0), 'A message must have 1 to 256 bytes.'],
+      [new Uint8Array(257), 'A message must have 1 to 256 bytes.'],
+      ['text', 'sign expects bytes.'],
+      [[1, 2], 'sign expects bytes.'],
+    ] as const) {
+      const game = await createKeyChallenge('counter', seeded(11));
+      await expect(game.oracles.sign(bad)).rejects.toThrow(message);
+    }
+    const game = await createKeyChallenge('counter', seeded(12));
+    await expect(game.oracles.challenge([])).rejects.toThrow('Call challenge(None).');
+  });
+
+  it('a caught oracle error still ends the game: even the right key is not scored', async () => {
+    const d = 0x1d1d1d1dn;
+    const game = await createKeyChallenge('reuse', scripted(bigIntToBytes(d, 32), bigIntToBytes(0x1212n, 32)));
+    await game.oracles.challenge(null);
+    await expect(game.oracles.challenge(null)).rejects.toThrow('exactly once');
+    expect(() => game.finish(bigIntToBytes(d, 32))).toThrow('This game publishes the challenge exactly once.');
+    const fresh = await createKeyChallenge('reuse', scripted(bigIntToBytes(d, 32), bigIntToBytes(0x1212n, 32)));
+    expect(fresh.finish(fresh.parseResult(bigIntToBytes(d, 32))).won).toBe(true);
+  });
+
   it('publishes the public challenge exactly once and keeps the failure sticky', async () => {
     const game = await createKeyChallenge('reuse', seeded(61));
     await game.oracles.challenge(null);
@@ -170,6 +199,67 @@ describe('key-recovery challenger', () => {
       shapes.push(JSON.stringify([Object.keys(info), info.curve, info.n, info.publicKey.length, Object.keys(sig), Object.values(sig).map((v) => v.length)]));
     }
     expect(new Set(shapes).size).toBe(1);
+  });
+});
+
+describe('panel text and take-home kit', () => {
+  it('the Python starter and worked programs on the page are the kit files', () => {
+    expect(PYTHON_STARTER).toBe(readFileSync('python/starters/recover.py', 'utf8'));
+    expect(PYTHON_REUSE_ATTACK).toBe(readFileSync('python/solutions/reuse.py', 'utf8'));
+    expect(PYTHON_COUNTER_ATTACK).toBe(readFileSync('python/solutions/counter.py', 'utf8'));
+    expect(keyExercises.map((e) => e.worked?.pythonSource)).toEqual([PYTHON_REUSE_ATTACK, PYTHON_COUNTER_ATTACK, PYTHON_COUNTER_ATTACK]);
+    expect(PYTHON_STARTER).toContain('# TODO');
+  });
+
+  it('the card asks a question before the run and keeps the worked algebra in the solution', () => {
+    for (const exercise of keyExercises) {
+      const predict = exercise.card!.predict;
+      expect(predict, exercise.id).toMatch(/\?$/);
+      expect(predict, exercise.id).not.toMatch(/[=/%]|[Ss]uccess/);
+      expect(exercise.worked!.prediction, exercise.id).toMatch(/^Predicted success rate: (100|0)%\./);
+    }
+  });
+});
+
+describe('games made by the page', () => {
+  it('draws a fresh key and fresh nonces from crypto.getRandomValues in every game', async () => {
+    const spy = vi.spyOn(globalThis.crypto, 'getRandomValues');
+    try {
+      const keys = new Set<string>();
+      const firstR = new Set<string>();
+      for (let i = 0; i < 3; i++) {
+        const game = await createKeyChallenge('counter');
+        keys.add((await game.oracles.challenge(null) as { publicKey: string }).publicKey);
+        firstR.add((await game.oracles.sign(new Uint8Array([1])) as { r: string }).r);
+      }
+      expect(keys.size).toBe(3);
+      expect(firstR.size).toBe(3);
+      // One key and one first nonce per game, each from 32 crypto-random bytes.
+      expect(spy.mock.calls.length).toBeGreaterThanOrEqual(6);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('each exercise plays its own nonce policy', async () => {
+    expect(keyExercises.map((e) => e.id)).toEqual(['ecdsa-reuse', 'ecdsa-counter', 'ecdsa-rfc6979']);
+    const [reuse, counter, control] = keyExercises;
+    const run = async (exercise: (typeof keyExercises)[number], src: string): Promise<boolean> => {
+      const game = await exercise.createGame();
+      const answer = await compile(src)(game.oracles);
+      return (await game.finish(game.parseResult(answer))).won;
+    };
+    expect(await run(reuse, REUSE_ATTACK)).toBe(true);
+    expect(await run(counter, COUNTER_ATTACK)).toBe(true);
+    expect(await run(counter, REUSE_ATTACK)).toBe(false);
+    expect(await run(control, COUNTER_ATTACK)).toBe(false);
+    expect(await run(control, REUSE_ATTACK)).toBe(false);
+    const game = await control.createGame();
+    const first = await game.oracles.sign(new Uint8Array([5])) as { r: string };
+    const again = await game.oracles.sign(new Uint8Array([5])) as { r: string };
+    const other = await game.oracles.sign(new Uint8Array([6])) as { r: string };
+    expect(again, 'RFC 6979: the same message gives the same signature').toEqual(first);
+    expect(other.r, 'RFC 6979: another message gives another nonce').not.toBe(first.r);
   });
 });
 

@@ -33,11 +33,15 @@ ${HELPERS}
 export const PYTHON_REUSE_ATTACK = `def recover(oracle) -> bytes:
     game = oracle.challenge(None)
     n = int(game["n"], 16)
+    # Sign two different messages. The signer uses the same nonce k for both,
+    # so both signatures have the same r.
     first = oracle.sign(bytes([1]))
     second = oracle.sign(bytes([2]))
     z1, r, s1 = (int(first[name], 16) for name in ("z", "r", "s"))
     z2, s2 = (int(second[name], 16) for name in ("z", "s"))
+    # s1*k = z1 + r*d and s2*k = z2 + r*d. Subtract: (s1 - s2)*k = z1 - z2 (mod n).
     k = ((z1 - z2) * pow((s1 - s2) % n, -1, n)) % n
+    # Put k back into the first equation and solve for d.
     d = ((s1 * k - z1) * pow(r, -1, n)) % n
     return d.to_bytes(32, "big")
 `;
@@ -58,10 +62,14 @@ ${HELPERS}
 export const PYTHON_COUNTER_ATTACK = `def recover(oracle) -> bytes:
     game = oracle.challenge(None)
     n = int(game["n"], 16)
+    # The second nonce is the first one plus 1: k and k + 1.
     first = oracle.sign(bytes([1]))
     second = oracle.sign(bytes([2]))
     z1, r1, s1 = (int(first[name], 16) for name in ("z", "r", "s"))
     z2, r2, s2 = (int(second[name], 16) for name in ("z", "r", "s"))
+    # s1*k = z1 + r1*d and s2*(k + 1) = z2 + r2*d: two linear equations in k and d.
+    # Multiply the first by s2, the second by s1, and subtract to remove k:
+    # (s2*r1 - s1*r2)*d = s1*z2 - s2*z1 - s1*s2 (mod n).
     numerator = s1 * z2 - s2 * z1 - s1 * s2
     denominator = (s2 * r1 - s1 * r2) % n
     d = (numerator * pow(denominator, -1, n)) % n
@@ -76,23 +84,28 @@ const starter = `async function recover(oracle) {
 }`;
 
 export const PYTHON_STARTER = `def recover(oracle) -> bytes:
-    # One query publishes the curve, its order and the compressed public key.
+    # Call this once. "n" (the group order) and "publicKey" arrive as hex text.
     game = oracle.challenge(None)
-    # You may request at most four signatures on messages of 1 to 256 bytes.
+    n = int(game["n"], 16)
+    # Call sign at most four times, each time on a message of 1 to 256 bytes.
+    # "z" (the hash of the message), "r" and "s" arrive as hex text.
     signature = oracle.sign(bytes([1]))
-    # TODO: use the public transcript to recover the private scalar.
-    _ = game, signature
-    return bytes(32)
+    z, r, s = (int(signature[name], 16) for name in ("z", "r", "s"))
+    # TODO: use the signatures to work out the private key d (a number from 1 to n - 1).
+    d = 0
+    # Return d as exactly 32 bytes, most significant byte first.
+    return d.to_bytes(32, "big")
 `;
 
 const apiHint = 'async function recover(oracle) returns exactly 32 big-endian private-scalar bytes. await oracle.challenge(null) returns { curve, n, publicKey }; await oracle.sign(Uint8Array) returns { z, r, s }, at most four times.';
-const pythonApiHint = 'def recover(oracle) -> bytes returns exactly 32 big-endian bytes. oracle.challenge(None) returns {"curve": str, "n": hex str, "publicKey": hex str}; oracle.sign(bytes) returns {"z": hex str, "r": hex str, "s": hex str}, at most four times.';
+const pythonApiHint = 'def recover(oracle) -> bytes must return exactly 32 bytes, big-endian. oracle.challenge(None) returns {"curve": str, "n": hex str, "publicKey": hex str}, once. oracle.sign(bytes) returns {"z": hex str, "r": hex str, "s": hex str}, at most four times. Do not name a helper function forge or adversary: the runner would call it instead of recover.';
 
 function exercise(
   id: string,
   policy: NoncePolicy,
   label: string,
   description: string,
+  question: string,
   prediction: string,
   explanation: string,
   workedSource: string,
@@ -103,23 +116,23 @@ function exercise(
     label,
     description,
     apiHint,
-    inputHint: 'Each trial draws a fresh secp256k1 key pair. The program sees only the public key, the group order and up to four signatures on messages it chooses.',
+    inputHint: 'Each trial makes a fresh secp256k1 key pair. Your program sees only the public key, the group order n and up to four signatures on messages it chooses. In each signature, z is the hash of the message as a number; the exhibits above call it e.',
     metric: {
       kind: 'recovery',
-      explanation: 'Each trial samples a fresh key and nonce-policy state. Success requires the returned scalar to reproduce the published compressed public key exactly.',
+      explanation: 'Each trial makes a fresh key pair and fresh nonces. A trial is a win only when the returned number d gives exactly the published public key: d·G must equal it.',
     },
     card: withReading('challenge', {
       construction: label,
-      game: 'Choose signature messages, observe their public hashes and signatures, and return the private scalar as exactly thirty-two big-endian bytes.',
-      budget: 'One challenge query and at most four awaited signature queries are available per trial. The private key, nonce state and random state remain hidden.',
-      predict: prediction,
+      game: 'Choose up to four messages and get their signatures (z, r, s). Return the private key d as exactly 32 bytes, big-endian (most significant byte first).',
+      budget: 'One challenge call and at most four sign calls in each trial. The private key, the nonces and the random generator stay hidden.',
+      predict: question,
     }),
     starter,
     python: { starter: PYTHON_STARTER, apiHint: pythonApiHint },
     worked: {
       source: workedSource,
       pythonSource,
-      title: policy === 'reuse' ? 'Subtract the two signing equations' : 'Eliminate the known nonce step',
+      title: policy === 'reuse' ? 'Subtract the two signing equations' : policy === 'counter' ? 'Eliminate the known nonce step' : 'The related-nonce program against RFC 6979 nonces',
       prediction,
       explanation,
     },
@@ -132,9 +145,10 @@ export const keyExercises: readonly StudentExercise<Uint8Array>[] = [
     'ecdsa-reuse',
     'reuse',
     'Nonce reuse: one random k for every signature',
-    'The signer drew one random nonce and signs everything with it, the failure behind the 2010 PS3 key recovery.',
-    'Success 1. Both signatures share r, so subtracting them leaves k = (z1 − z2)/(s1 − s2) and then d = (s1·k − z1)/r. It fails only if s1 = s2, a chance of about 1 in 2^256.',
-    'This is the same algebra as the Nonce-reuse exhibit above, now written by you and run on a key you never see. The answer is checked by computing d·G, not by comparing to a stored value.',
+    'The signer draws one random nonce k and signs every message with it. A fixed nonce is the mistake behind the 2010 PS3 key recovery.',
+    'What share of the games can a correct program win here? How many signatures does it need, and what do those signatures have in common?',
+    'Predicted success rate: 100%. Both signatures share r, so subtracting them leaves k = (z1 − z2)/(s1 − s2) and then d = (s1·k − z1)/r. It would fail only if s1 = s2, and that happens only when the two messages have the same hash, so sign two different messages.',
+    'This is the same algebra as the Nonce-Reuse Attack exhibit above, now written by you and run on a key you never see. The answer is checked by computing d·G, not by comparing it with a stored value.',
     REUSE_ATTACK,
     PYTHON_REUSE_ATTACK,
   ),
@@ -142,9 +156,10 @@ export const keyExercises: readonly StudentExercise<Uint8Array>[] = [
     'ecdsa-counter',
     'counter',
     'Related nonces: k, then k + 1, k + 2, …',
-    'Every nonce is different, but each is the previous one plus one. No r repeats, so a reuse check would pass.',
-    'Success 1. The two equations s1·k = z1 + r1·d and s2·(k + 1) = z2 + r2·d are still linear in k and d, so d = (s1·z2 − s2·z1 − s1·s2)/(s2·r1 − s1·r2). The reuse program scores 0 here, because its r values no longer match.',
-    'Distinct nonces are not enough: any nonce related to another by a known step leaks the key the same way. This is the case the README cites from ePrint 2025/705.',
+    'Every nonce is different, but each one is the previous nonce plus 1. No r value repeats, so a check for repeated r values finds nothing.',
+    'Does your nonce-reuse program still win here? If not, how can you use the fact that the second nonce is the first one plus 1?',
+    'Predicted success rate: 100%. The two equations s1·k = z1 + r1·d and s2·(k + 1) = z2 + r2·d are still linear in k and d, so d = (s1·z2 − s2·z1 − s1·s2)/(s2·r1 − s1·r2). The nonce-reuse program wins 0% here, because the two signatures no longer share one r.',
+    'Different nonces are not enough: a nonce that is linked to another one by a known step leaks the key in the same way. This is the affine case k2 = a·k1 + b from the Nonce-Reuse Attack exhibit, with a = 1 and b = 1 (Gilchrist, Buchanan and Finlow-Bates, ePrint 2025/705).',
     COUNTER_ATTACK,
     PYTHON_COUNTER_ATTACK,
   ),
@@ -152,9 +167,10 @@ export const keyExercises: readonly StudentExercise<Uint8Array>[] = [
     'ecdsa-rfc6979',
     'rfc6979',
     'Control: RFC 6979 deterministic nonces',
-    'Each nonce is derived from the private key and the message hash with HMAC-DRBG, as in the RFC 6979 exhibit above.',
-    'Success 0. The nonces are pseudorandom functions of the key and message, so no linear relation between two of them is known and both equations keep two unknowns each. Only a guess of d remains, about 1 in 2^256.',
-    'This is the control. Same curve, same signer interface, same four signatures: only the nonce policy changed. Asking for the same message twice returns the same signature, which gives no new equation.',
+    'Each nonce is made from the private key and the message hash with HMAC-SHA-256, as in the RFC 6979 Deterministic Nonces exhibit above.',
+    'Can any program that sees these four signatures do better than guessing d? Why, or why not?',
+    'Predicted success rate: 0%. Each new signature gives one more equation but also one more unknown nonce: four signatures give four equations in five unknowns (k1, k2, k3, k4 and d), and no relation between the nonces is known. Signing the same message twice returns the same signature, so it gives no new equation. No known method finds d from this data in a few seconds; a random guess of d is right about once in 2^256 games.',
+    'This is the control. Same curve, same signer, same four signatures: only the way the nonce is made has changed. The program below is the related-nonce program, and here it loses every game.',
     COUNTER_ATTACK,
     PYTHON_COUNTER_ATTACK,
   ),
@@ -169,21 +185,21 @@ export function mountKeyChallenge(parent: HTMLElement): void {
     level: 'Intermediate',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    goal: 'Write a Python key-recovery attack and measure when the signer’s nonce policy exposes its private scalar.',
-    intro: 'Turn the nonce algebra into your own attack against a fresh signing key. You choose the messages and receive only public signature data. Comparing reused, predictably related, and deterministically generated nonces shows which policy gives your program enough equations to recover the key.',
-    rules: 'Each independent trial draws a fresh secp256k1 key pair. Your program may request the public challenge once and at most four signatures on messages of one to 256 bytes, then must return exactly 32 big-endian private-scalar bytes. It succeeds only when that scalar reproduces the published compressed public key; a malformed call, wrong type, exception or timeout aborts the batch.',
-    runtimeHint: 'Every game gets a fresh Python namespace, key pair and nonce-policy state. Python runs in a dedicated worker with an external deadline; a timeout terminates that worker, and a later Run starts clean.',
-    traceHint: 'The transcript records bounded summaries of chosen messages and public signatures. It never exports the private scalar, nonce state or random state.',
+    goal: 'Write a Python program that finds an ECDSA private key from signatures, and measure which way of making nonces lets it succeed.',
+    intro: 'The Nonce-Reuse Attack exhibit above finds a private key from two equations. Here you write that algebra yourself, against a new key in every game. Your program chooses the messages and sees only public data: the public key and the signatures. You try three signers: one reuses its nonce, one adds 1 to its nonce each time, and one makes its nonces with RFC 6979.',
+    rules: 'Each trial makes a fresh secp256k1 key pair. Your program may call challenge(None) once and sign(message) at most four times, with messages of 1 to 256 bytes. It must return the private key d as exactly 32 bytes, big-endian. It wins only when d·G equals the published public key. A broken rule, a wrong type, an exception or a game over the time limit stops the batch, even when your program catches the error.',
+    runtimeHint: 'Each game runs your program again from the start, with a fresh key pair and fresh nonces. A game may take at most 4 seconds; after that the Python worker is stopped, and the next Run starts it again.',
+    traceHint: 'After a game, the list below shows the start of each message you signed and of each signature. It never shows the private key or the nonces.',
     languages: ['python'],
     classroom: {
       title: 'A classroom experiment',
       steps: [
-        'Recover a key by hand in the nonce-reuse exhibit, then write the same algebra in Python.',
-        'Predict success under exact reuse and compare it with a fresh measured batch.',
-        'Run the reuse program on related nonces, then load the program that eliminates the known step.',
-        'Run both approaches against the RFC 6979 control and explain which unknown relation is missing.',
+        'Recover a key by hand in the Nonce-Reuse Attack exhibit, then write the same algebra in Python.',
+        'Predict the success rate under nonce reuse, then compare it with a batch that you run.',
+        'Run your nonce-reuse program on related nonces. Then write, or load, a program that removes the known step of 1.',
+        'Run both programs against the RFC 6979 control and explain which relation between the nonces is missing.',
       ],
-      handIn: 'Submit your Python programs, predictions, batch history and Wilson intervals, plus a paragraph on why every nonce being different does not by itself make ECDSA safe.',
+      handIn: 'Hand in your Python programs, your predictions, your batch results with their Wilson intervals, and one paragraph on why "every nonce is different" does not by itself make ECDSA safe.',
       link: { href: 'https://github.com/systemslibrarian/crypto-lab-ecdsa-forge/blob/main/docs/attack-challenge.md', label: 'Instructor and student worksheet' },
     },
     defaultTrials: 20,

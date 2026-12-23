@@ -1,7 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { auditControlNames, formatControlNameFailures } from './control-names';
+
+/** The worked nonce-reuse program, as the kit and the page ship it. */
+const PYTHON_REUSE_ATTACK = readFileSync(new URL('../python/solutions/reuse.py', import.meta.url), 'utf8');
 
 const NARROW = { width: 390, height: 844 };
 
@@ -44,7 +48,7 @@ test.describe('Python key-recovery Challenge', () => {
     await boot(page);
     await select(page, 'ecdsa-reuse');
     await loadWorked(page);
-    await expect(page.locator('#student-reference-values')).toContainText('Success 1.');
+    await expect(page.locator('#student-reference-values')).toContainText('Predicted success rate: 100%.');
     expect(await runBatch(page, 10)).toBe(10);
 
     const download = page.waitForEvent('download');
@@ -57,6 +61,9 @@ test.describe('Python key-recovery Challenge', () => {
     expect(JSON.stringify(report.lastGame)).not.toMatch(/private|nonce|randomState/);
 
     await select(page, 'ecdsa-counter');
+    // Control for the related-nonce exercise: the nonce-reuse program needs one shared r and loses every game.
+    await page.locator('#student-code').fill(PYTHON_REUSE_ATTACK);
+    expect(await runBatch(page, 10)).toBe(0);
     await loadWorked(page);
     expect(await runBatch(page, 10)).toBe(10);
     await select(page, 'ecdsa-rfc6979');
@@ -67,14 +74,19 @@ test.describe('Python key-recovery Challenge', () => {
 
   test('invalid calls and answers abort the batch', async ({ page }) => {
     await boot(page);
-    for (const code of [
-      'def recover(oracle) -> bytes:\n    oracle.challenge(None)\n    oracle.challenge(None)\n    return bytes(32)\n',
-      'def recover(oracle) -> bytes:\n    for value in range(5):\n        oracle.sign(bytes([value + 1]))\n    return bytes(32)\n',
-      'def recover(oracle) -> bytes:\n    oracle.challenge(None)\n    return bytes(31)\n',
-    ]) {
+    for (const [code, message] of [
+      ['def recover(oracle) -> bytes:\n    oracle.challenge(None)\n    oracle.challenge(None)\n    return bytes(32)\n', 'This game publishes the challenge exactly once.'],
+      ['def recover(oracle) -> bytes:\n    for value in range(5):\n        oracle.sign(bytes([value + 1]))\n    return bytes(32)\n', 'This game signs at most 4 messages.'],
+      ['def recover(oracle) -> bytes:\n    oracle.sign("text")\n    return bytes(32)\n', 'sign expects bytes.'],
+      ['def recover(oracle) -> bytes:\n    oracle.sign(bytes(257))\n    return bytes(32)\n', 'A message must have 1 to 256 bytes.'],
+      ['def recover(oracle) -> bytes:\n    oracle.challenge(None)\n    return bytes(31)\n', 'recover must return exactly 32 big-endian private-key bytes.'],
+      // A caught error still ends the game, even when the program then returns the right key.
+      [`def recover(oracle) -> bytes:\n    game = oracle.challenge(None)\n    try:\n        oracle.challenge(None)\n    except Exception:\n        pass\n${PYTHON_REUSE_ATTACK.split('\n').slice(2).join('\n')}`, 'This game publishes the challenge exactly once.'],
+    ] as const) {
       await page.locator('#student-code').fill(code);
       await page.locator('#student-run').click();
       await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+      await expect(page.locator('#student-state')).toContainText(message);
       await expect(page.locator('#student-completed')).toHaveText('0');
       await expect(page.locator('#student-errors')).toHaveText('1');
       await expect(page.locator('#student-export')).toBeDisabled();

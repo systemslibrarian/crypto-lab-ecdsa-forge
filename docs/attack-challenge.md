@@ -25,12 +25,12 @@ This is a key-search game, not a guessing game.
 
 ## Predictions, worked out before the code
 
-| Program | Exercise | Predicted success |
+| Program | Exercise | Predicted success rate |
 |---|---|---|
-| Reuse algebra: k = (z1 − z2)/(s1 − s2), d = (s1·k − z1)/r | Nonce reuse | 1 (fails only if s1 = s2, about 2^−256) |
-| Same program | Related nonces | 0: the r values differ, so the subtraction no longer cancels k |
-| Related-nonce algebra: d = (s1·z2 − s2·z1 − s1·s2)/(s2·r1 − s1·r2) | Related nonces | 1 |
-| Either program | RFC 6979 | 0: no known relation between nonces, so only a guess of d remains |
+| Reuse algebra: k = (z1 − z2)/(s1 − s2), d = (s1·k − z1)/r | Nonce reuse | 100% (s1 = s2 only when both messages have the same hash, so sign two different messages) |
+| Same program | Related nonces | 0%: the r values differ, so the subtraction no longer cancels k |
+| Related-nonce algebra: d = (s1·z2 − s2·z1 − s1·s2)/(s2·r1 − s1·r2) | Related nonces | 100% |
+| Either program | RFC 6979 | 0%: no known relation between nonces; a guess of d is right about once in 2^256 games |
 
 The related-nonce case is the one the README cites from ePrint 2025/705: two
 different nonces related by a known step leak the key just as surely as one
@@ -40,6 +40,9 @@ repeated nonce.
 
 `test/key-challenge.test.ts` covers the following:
 
+- **Fresh games.** Every game the page makes draws its key and its first
+  nonce from `crypto.getRandomValues`, and each exercise plays its own nonce
+  policy.
 - **The key and the scorer.** d is sampled by rejection from 32 random bytes.
   The scorer accepts d and rejects d + 1, d + n, 0 and n − d. The last of these
   has the same x-coordinate as d, so it catches a scorer that compares x alone.
@@ -48,17 +51,19 @@ repeated nonce.
 - **Counter.** Consecutive nonces differ by exactly 1, recovered from the
   signatures.
 - **RFC 6979.** The control returns exactly this lab's RFC 6979 signature.
-- **Rules.** A fifth signature, an empty or 257-byte message, a non-null
-  challenge argument and a malformed answer are all refused, with exact
-  messages. Failures are sticky. No answer is scored while a signature is
-  outstanding, and a finished game is closed.
+- **Rules.** A fifth signature, an empty or 257-byte message, a message that
+  is not bytes, a non-null challenge argument and a malformed answer are all
+  refused, with exact messages; 1-byte and 256-byte messages are accepted.
+  Failures are sticky: after a refused call, even the right key is not scored.
+  No answer is scored while a signature is outstanding, and a finished game is
+  closed.
 - **One interface.** All three policies present the same shape and the same
   lengths.
 - **The worked programs** meet the predictions above on seeded games.
 
-`npm run test:student-mutations` applies 15 mutations to the challenger. Each
-must be caught by its named owning assertion. The evidence is in
-`docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
+`npm run test:student-mutations` applies 24 mutations to the challenger and
+the exercise list. Each must be caught by its named owning assertion. The
+evidence is in `docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
 
 ## Further reading
 

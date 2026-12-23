@@ -65,9 +65,9 @@ export const READING_DATA = {
       { paper: 'deterministicStudy', why: 'Sections 1–3 isolate the transcript-security assumption, and Appendix B supplies the secp256k1 digest-at-least-order vector.' },
     ],
     challenge: [
-      { paper: 'affine', why: 'The counter exercise is the known-step affine case, subject to valid signatures and an invertible elimination denominator.' },
-      { paper: 'rfc6979', why: 'The control uses the same deterministic nonce procedure and published P-256 test-vector lineage as the lab signer.' },
-      { paper: 'sec1', why: 'Recovery succeeds only when the returned thirty-two-byte scalar reproduces the published point under the standard group operation.' },
+      { paper: 'affine', why: 'The related-nonce exercise is the affine case k2 = a·k1 + b with a = 1 and b = 1. The attack needs the denominator s2·r1 − s1·r2 to be nonzero modulo n.' },
+      { paper: 'rfc6979', why: 'Its section “Generation of k” gives the way the control’s signer makes each nonce from the private key and the message hash.' },
+      { paper: 'sec1', why: 'It defines ECDSA key pairs and signatures. A win needs your 32-byte number d to give the published public key Q = d·G.' },
     ],
   },
   labels: {

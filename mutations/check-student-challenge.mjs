@@ -17,6 +17,7 @@ import { spawnSync } from 'node:child_process';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const temporary = mkdtempSync(join(tmpdir(), 'ecdsa-forge-challenge-mutations-'));
 const C = "src/key-challenge.ts";
+const S = "src/student-challenge.ts";
 const TESTS = ["test/key-challenge.test.ts"];
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 const productionBundle = () => {
@@ -25,7 +26,7 @@ const productionBundle = () => {
   const file = entries[0];
   return { file, sha256: digest(readFileSync(join(temporary, 'dist/assets', file)) ) };
 };
-const originals = Object.fromEntries([C].map((file) => [file, readFileSync(join(root, file), 'utf8')]));
+const originals = Object.fromEntries([C, S].map((file) => [file, readFileSync(join(root, file), 'utf8')]));
 const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages['node_modules/crypto-lab-hidden-bit'];
 
 /** Each mutation names the test title that must fail with an assertion. */
@@ -45,6 +46,15 @@ const owners = {
   "game stays open after finish": "does not score an answer while a signature is outstanding, and closes after finish",
   "control publishes a different key encoding": "presents the same shape and the same errors in every policy",
   "result record exports the private scalar": "does not export the private scalar, nonce state or random state",
+  "256-byte message refused": "accepts messages of 1 and 256 bytes and names each refused message",
+  "empty message accepted": "accepts messages of 1 and 256 bytes and names each refused message",
+  "challenge accepts a call without None": "accepts messages of 1 and 256 bytes and names each refused message",
+  "answer scored after a caught error": "a caught oracle error still ends the game: even the right key is not scored",
+  "default random source is not random": "draws a fresh key and fresh nonces from crypto.getRandomValues in every game",
+  "sampler accepts zero": "samples d uniformly from [1, n-1] by rejection",
+  "sampler accepts n": "samples d uniformly from [1, n-1] by rejection",
+  "control exercise plays the counter signer": "each exercise plays its own nonce policy",
+  "related-nonce exercise plays the reuse signer": "each exercise plays its own nonce policy",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -64,6 +74,15 @@ const mutations = [
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
   ["control publishes a different key encoding", [[C, "publicKey: hex(keyPair.publicKey) };", "publicKey: policy === 'rfc6979' ? hex(secp256k1.getPublicKey(keyPair.privateKey, false)) : hex(keyPair.publicKey) };"]]],
   ["result record exports the private scalar", [[C, "record: { policy, signatures: used, answerBytes: answer.length },", "record: { policy, signatures: used, answerBytes: answer.length, privateScalar: hex64(d) },"]]],
+  ["256-byte message refused", [[C, "raw.length > MAX_MESSAGE_BYTES)", "raw.length >= MAX_MESSAGE_BYTES)"]]],
+  ["empty message accepted", [[C, "raw.length < 1 ||", "raw.length < 0 ||"]]],
+  ["challenge accepts a call without None", [[C, "if (raw !== null) return fail(", "if (raw !== null && !Array.isArray(raw)) return fail("]]],
+  ["answer scored after a caught error", [[C, "const parseResult = (raw: unknown): Uint8Array => {\n    checkOpen();", "const parseResult = (raw: unknown): Uint8Array => {\n    if (closed) throw new Error('This game is already closed.');"]]],
+  ["default random source is not random", [[C, "randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n)) };", "randomBytes: (n) => new Uint8Array(n).fill(7) };"]]],
+  ["sampler accepts zero", [[C, "if (v > 0n && v < n) return v;", "if (v >= 0n && v < n) return v;"]]],
+  ["sampler accepts n", [[C, "if (v > 0n && v < n) return v;", "if (v > 0n && v <= n) return v;"]]],
+  ["control exercise plays the counter signer", [[S, "'ecdsa-rfc6979',\n    'rfc6979',", "'ecdsa-rfc6979',\n    'counter',"]]],
+  ["related-nonce exercise plays the reuse signer", [[S, "'ecdsa-counter',\n    'counter',", "'ecdsa-counter',\n    'reuse',"]]],
 ];
 
 const evidence = {
