@@ -1,92 +1,96 @@
 import {
-  readingEntries,
-  renderReadingSection,
   withReadingNotes,
   type ReadingData,
+  type ReadingPaper,
   type StudentExerciseCard,
 } from 'crypto-lab-hidden-bit/experiments';
+import readingList from './reading.json';
 
-/** Relevant saved-library sections were read before these notes were written.
- * DOI metadata was checked on 11 December 2026. The arXiv DOI is registered
- * with DataCite; Crossref correctly returns no record for that registrar. */
-export const READING_DATA = {
-  papers: {
-    sec1: {
-      url: 'https://www.secg.org/SEC1-Ver-1.0.pdf',
-      cite: 'Certicom Research, “SEC 1: Elliptic Curve Cryptography,” Version 1.0, Standards for Efficient Cryptography, 2000, pp. 37–39',
-      short: 'SEC 1 version 1.0 (2000)',
-      library: 'CL21029',
-      checkedUtc: '2026-12-11T13:10:00Z',
-    },
-    fips: {
-      doi: '10.6028/nist.fips.186-5',
-      cite: 'National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS PUB 186-5, 2023, pp. 24–25',
-      short: 'NIST FIPS 186-5',
-      library: 'CL11487',
-      checkedUtc: '2026-12-11T13:10:00Z',
-    },
-    rfc6979: {
-      doi: '10.17487/rfc6979',
-      cite: 'T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, RFC Editor, 2013, pp. 10–12 and 33',
-      short: 'Pornin (RFC 6979)',
-      library: 'CL21398',
-      checkedUtc: '2026-12-11T13:10:00Z',
-    },
-    affine: {
-      url: 'https://eprint.iacr.org/2025/705',
-      cite: 'Jamie Gilchrist, William J. Buchanan and Keir Finlow-Bates, “Breaking ECDSA with Two Affinely Related Nonces,” Cryptology ePrint Archive, Report 2025/705, 2025, pp. 6–7',
-      short: 'Gilchrist, Buchanan and Finlow-Bates (ePrint 2025/705)',
-      library: 'CL2833',
-      checkedUtc: '2026-12-11T13:10:00Z',
-    },
-    deterministicStudy: {
-      doi: '10.48550/arXiv.2611.18449',
-      cite: 'Ilia Prosianoi, “Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations,” arXiv:2611.18449v1, 2026, pp. 1–3 and 16–21',
-      short: 'Prosianoi (arXiv:2611.18449v1)',
-      library: 'CL11015',
-      checkedUtc: '2026-12-11T13:10:00Z',
-    },
-  },
-  exhibits: {
-    'exhibit-1': [
-      { paper: 'sec1', why: 'Sections 4.1.3 and 4.1.4 give the signing and verification equations, including the nonzero component and range checks.' },
-      { paper: 'fips', why: 'Section 6.4.1 states the current deterministic ECDSA generation procedure and its exceptional failure rule.' },
-    ],
-    'exhibit-geometry': [
-      { paper: 'sec1', why: 'The mathematical conventions connect scalar multiplication and public-key validation to the signature scheme used by the lab.' },
-    ],
-    'exhibit-attack': [
-      { paper: 'affine', why: 'Section 4 derives private-key recovery for two known affinely related nonces and states the required invertible denominator.' },
-      { paper: 'sec1', why: 'The standard signing equation supplies the two equations eliminated by the exact-reuse and related-nonce attacks.' },
-    ],
-    'exhibit-rfc': [
-      { paper: 'rfc6979', why: 'Section 3.2 defines the HMAC-DRBG sequence, while Appendix A.2.5 supplies the P-256 known-answer vector used by the tests.' },
-      { paper: 'fips', why: 'Step 11 differs from the RFC erratum path when deterministic signing produces a zero signature component; the page states that distinction.' },
-      { paper: 'deterministicStudy', why: 'Sections 1–3 isolate the transcript-security assumption, and Appendix B supplies the secp256k1 digest-at-least-order vector.' },
-    ],
-    challenge: [
-      { paper: 'affine', why: 'The related-nonce exercise is the affine case k2 = a·k1 + b with a = 1 and b = 1. The attack needs the denominator s2·r1 − s1·r2 to be nonzero modulo n.' },
-      { paper: 'rfc6979', why: 'Its section “Generation of k” gives the way the control’s signer makes each nonce from the private key and the message hash.' },
-      { paper: 'sec1', why: 'It defines ECDSA key pairs and signatures. A win needs your 32-byte number d to give the published public key Q = d·G.' },
-    ],
-  },
-  labels: {
-    'exhibit-1': 'What Is ECDSA?',
-    'exhibit-geometry': 'The Math You Can See',
-    'exhibit-attack': 'The Nonce-Reuse Attack',
-    'exhibit-rfc': 'RFC 6979 Deterministic Nonces',
-    challenge: 'Challenge',
-  },
-} as const satisfies ReadingData;
-
-export function withReading(id: string, card: StudentExerciseCard): StudentExerciseCard {
-  return withReadingNotes(READING_DATA, id, card);
+/** One record of src/reading.json, the page's Further reading list. That list is written into
+ * index.html and README.md by scripts/reading-sync.mjs (npm run reading:write).
+ *
+ * Relevant saved-library sections were read before the notes were written. DOI metadata was
+ * checked on 11 December 2026 (docs/doi-verification.json). */
+export interface ReadingRecord {
+  readonly label: string;
+  readonly citation: string;
+  readonly doi: string | null;
+  readonly catalogId: string;
+  readonly checkedUtc: string;
+  readonly officialSource?: string;
+  readonly linkLabel?: string;
+  readonly noDoiReason?: string;
+  readonly note: string;
 }
 
-export function readingSectionMarkup(): string {
-  return renderReadingSection(READING_DATA);
-}
+export const READING_LIST: readonly ReadingRecord[] = readingList;
 
+/** Element id on the page to the exhibit name that opens each part of a note in src/reading.json. */
+export const EXHIBIT_LABELS = {
+  'exhibit-1': 'What Is ECDSA?',
+  'exhibit-geometry': 'The Math You Can See',
+  'exhibit-attack': 'The Nonce-Reuse Attack',
+  'exhibit-rfc': 'RFC 6979 Deterministic Nonces',
+  challenge: 'Challenge',
+} as const;
+
+const withoutFinalStop = (citation: string): string => citation.replace(/\.$/, '');
+const linkOf = (record: ReadingRecord): string =>
+  record.doi ? `https://doi.org/${record.doi}` : record.officialSource ?? '';
+
+/** The same entries for the Primary sources list in Glossary & Sources, with the exhibits each note names. */
 export function readingSources() {
-  return readingEntries(READING_DATA);
+  return READING_LIST.map((record) => ({
+    href: linkOf(record),
+    cite: withoutFinalStop(record.citation),
+    library: record.catalogId,
+    exhibits: Object.values(EXHIBIT_LABELS).filter((name) => record.note.includes(`${name}: `)),
+    note: record.note,
+  }));
+}
+
+/** The Further reading entries the Challenge card also cites, by catalog id, and the short name
+ * each card link shows. */
+const SOURCES = {
+  affine: { catalogId: 'CL2833', short: 'Gilchrist, Buchanan and Finlow-Bates (ePrint 2025/705)' },
+  rfc6979: { catalogId: 'CL21398', short: 'Pornin (RFC 6979)' },
+  sec1: { catalogId: 'CL21029', short: 'SEC 1 version 1.0 (2000)' },
+} as const;
+
+export function recordFor(name: keyof typeof SOURCES): ReadingRecord {
+  const { catalogId } = SOURCES[name];
+  const record = READING_LIST.find((entry) => entry.catalogId === catalogId);
+  if (!record) throw new Error(`The Challenge cites ${catalogId}, which is not in src/reading.json.`);
+  return record;
+}
+
+function paperFromList(name: keyof typeof SOURCES): ReadingPaper {
+  const record = recordFor(name);
+  return {
+    ...(record.doi ? { doi: record.doi } : { url: record.officialSource }),
+    cite: withoutFinalStop(record.citation),
+    short: SOURCES[name].short,
+    library: record.catalogId,
+    checkedUtc: record.checkedUtc,
+  };
+}
+
+/** What the Challenge card says about each source. Each sentence is also the "Challenge:" part
+ * of that entry's note in src/reading.json. */
+export const EXHIBIT_NOTES = {
+  challenge: [
+    { paper: 'affine', why: 'The related-nonce exercise is the affine case k2 = a·k1 + b with a = 1 and b = 1. The attack needs the denominator s2·r1 − s1·r2 to be nonzero modulo n.' },
+    { paper: 'rfc6979', why: 'Its section “Generation of k” gives the way the control’s signer makes each nonce from the private key and the message hash.' },
+    { paper: 'sec1', why: 'It defines ECDSA key pairs and signatures. A win needs your 32-byte number d to give the published public key Q = d·G.' },
+  ],
+} as const;
+
+const CARD_READING: ReadingData = {
+  papers: { affine: paperFromList('affine'), rfc6979: paperFromList('rfc6979'), sec1: paperFromList('sec1') },
+  exhibits: EXHIBIT_NOTES,
+  labels: EXHIBIT_LABELS,
+};
+
+export function withReading(id: keyof typeof EXHIBIT_NOTES, card: StudentExerciseCard): StudentExerciseCard {
+  return withReadingNotes(CARD_READING, id, card);
 }

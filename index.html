@@ -141,7 +141,43 @@
   })();
 </script>
     <a class="skip-link" href="#main-content">Skip to main content</a>
+    <!-- One content column: the lab (<main>, drawn into #app), then Further reading, Related demos and the verse. -->
+    <div class="page-column">
     <div id="app"></div>
+    <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>ECDSA specification (SEC 1).</strong> Certicom Research, “SEC 1: Elliptic Curve Cryptography,” Version 1.0, Standards for Efficient Cryptography, 2000, pp. 37–39. <a href="https://www.secg.org/SEC1-Ver-1.0.pdf" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. What Is ECDSA?: Sections 4.1.3 and 4.1.4 give the signing and verification equations, including the nonzero component and range checks. The Math You Can See: The mathematical conventions connect scalar multiplication and public-key validation to the signature scheme used by the lab. The Nonce-Reuse Attack: The standard signing equation supplies the two equations eliminated by the exact-reuse and related-nonce attacks. Challenge: It defines ECDSA key pairs and signatures. A win needs your 32-byte number d to give the published public key Q = d·G.</li>
+      <li><strong>Digital Signature Standard.</strong> National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS PUB 186-5, 2023, pp. 24–25. <a href="https://doi.org/10.6028/nist.fips.186-5" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.fips.186-5</a>. What Is ECDSA?: Section 6.4.1 states the current deterministic ECDSA generation procedure and its exceptional failure rule. RFC 6979 Deterministic Nonces: Step 11 differs from the RFC erratum path when deterministic signing produces a zero signature component; the page states that distinction.</li>
+      <li><strong>Deterministic nonce derivation (RFC 6979).</strong> T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, RFC Editor, 2013, pp. 10–12 and 33. <a href="https://doi.org/10.17487/rfc6979" target="_blank" rel="noopener noreferrer">doi:10.17487/rfc6979</a>. RFC 6979 Deterministic Nonces: Section 3.2 defines the HMAC-DRBG sequence, while Appendix A.2.5 supplies the P-256 known-answer vector used by the tests. Challenge: Its section “Generation of k” gives the way the control’s signer makes each nonce from the private key and the message hash.</li>
+      <li><strong>Key recovery from two related nonces.</strong> Jamie Gilchrist, William J. Buchanan and Keir Finlow-Bates, “Breaking ECDSA with Two Affinely Related Nonces,” Cryptology ePrint Archive, Report 2025/705, 2025, pp. 6–7. <a href="https://eprint.iacr.org/2025/705" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. The Nonce-Reuse Attack: Section 4 derives private-key recovery for two known affinely related nonces and states the required invertible denominator. Challenge: The related-nonce exercise is the affine case k2 = a·k1 + b with a = 1 and b = 1. The attack needs the denominator s2·r1 − s1·r2 to be nonzero modulo n.</li>
+      <li><strong>What the security of RFC 6979 nonces assumes.</strong> Ilia Prosianoi, “Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations,” arXiv:2611.18449v1, 2026, pp. 1–3 and 16–21. <a href="https://doi.org/10.48550/arXiv.2611.18449" target="_blank" rel="noopener noreferrer">doi:10.48550/arXiv.2611.18449</a>. RFC 6979 Deterministic Nonces: Sections 1–3 isolate the transcript-security assumption, and Appendix B supplies the secp256k1 digest-at-least-order vector.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ed25519-forge/">Ed25519 Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-nonce-lattice/">Nonce Lattice</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-rsa-forge/">RSA Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/">Bitcoin Wallet</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-jwt-forge/">JWT Forge</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+    <footer class="scripture-footer">
+      <p class="footer-links">Educational ECDSA lab — not for production signing. Curve arithmetic by <span class="mono">@noble/curves</span>; ECDSA, the attack, RFC 6979, and the toy curve are implemented from scratch in this repo.</p>
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+    </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

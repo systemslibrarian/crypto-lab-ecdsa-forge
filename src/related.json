@@ -1,0 +1,7 @@
+[
+  { "id": "ed25519-forge", "title": "Ed25519 Forge" },
+  { "id": "nonce-lattice", "title": "Nonce Lattice" },
+  { "id": "rsa-forge", "title": "RSA Forge" },
+  { "id": "bitcoin-wallet", "title": "Bitcoin Wallet" },
+  { "id": "jwt-forge", "title": "JWT Forge" }
+]

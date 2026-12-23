@@ -27,7 +27,8 @@ import {
 import { X_MIN, addReal, curveY, type RealPoint } from './realcurve';
 import { CITATIONS, GLOSSARY } from './content';
 import { mountKeyChallenge } from './student-challenge';
-import { readingSectionMarkup, readingSources } from './reading';
+import { readingSources } from './reading';
+import { trackExhibitStrip } from './strip';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('App root not found');
@@ -275,25 +276,6 @@ const readingOwnedCitationIds = new Set([
 const additionalCitations = CITATIONS.filter((citation) => !readingOwnedCitationIds.has(citation.id));
 
 const html = `
-  <nav class="topbar" aria-label="Lab navigation">
-    <!-- aria-label is load-bearing: .brand-text is display:none under 720px,
-         which would otherwise leave this link with no accessible name. -->
-    <a class="brand" href="#main-content" aria-label="ECDSA Forge — skip to main content">
-      <span class="brand-mark" aria-hidden="true">⛓</span>
-      <span class="brand-text">ECDSA Forge</span>
-    </a>
-    <ul class="topnav" id="topnav">
-      <li><a href="#exhibit-1">Basics</a></li>
-      <li><a href="#exhibit-geometry">Geometry</a></li>
-      <li><a href="#exhibit-attack">Nonce Attack</a></li>
-      <li><a href="#exhibit-rfc">RFC 6979</a></li>
-      <li><a href="#exhibit-wild">In the Wild</a></li>
-      <li><a href="#exhibit-compare">vs Ed25519</a></li>
-      <li><a href="#reference">Reference</a></li>
-      <li><a href="#challenge">Challenge</a></li>
-    </ul>
-  </nav>
-
   <main class="page" id="main-content" tabindex="-1">
     <div id="sr-live" class="sr-only" role="status" aria-live="polite"></div>
     <header class="cl-hero">
@@ -309,6 +291,19 @@ const html = `
     </header>
 
     <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
+
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list" id="topnav">
+        <li><a class="exhibit-strip-item" href="#exhibit-1"><span class="exhibit-strip-num" aria-hidden="true">01</span> What Is ECDSA?</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-geometry"><span class="exhibit-strip-num" aria-hidden="true">02</span> The Math You Can See</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-attack"><span class="exhibit-strip-num" aria-hidden="true">03</span> The Nonce-Reuse Attack</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-rfc"><span class="exhibit-strip-num" aria-hidden="true">04</span> RFC 6979 Deterministic Nonces</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-wild"><span class="exhibit-strip-num" aria-hidden="true">05</span> ECDSA In The Wild</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-compare"><span class="exhibit-strip-num" aria-hidden="true">06</span> ECDSA vs Ed25519</a></li>
+        <li><a class="exhibit-strip-item" href="#reference"><span class="exhibit-strip-num" aria-hidden="true">07</span> Glossary &amp; Sources</a></li>
+        <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">08</span> Challenge</a></li>
+      </ol>
+    </nav>
 
     <section class="exhibit" id="exhibit-1" aria-labelledby="exhibit-1-title">
       <div class="section-head">
@@ -548,10 +543,10 @@ Back-substitute:
         <h3>Primary sources</h3>
         <ul class="ref-list">
           ${readingSources().map(
-            ({ paper, exhibits, notes }) => `<li data-paper-id="${paper.library}">
-              <a href="${paper.doi ? `https://doi.org/${paper.doi}` : paper.url}" target="_blank" rel="noopener noreferrer">${paper.cite}</a>
-              <span class="ref-meta">${exhibits.join(' · ')} · Catalog ${paper.library}</span>
-              <span class="ref-note">${notes.join(' ')}</span>
+            ({ href, cite, library, exhibits, note }) => `<li data-paper-id="${library}">
+              <a href="${href}" target="_blank" rel="noopener noreferrer">${cite}</a>
+              <span class="ref-meta">${exhibits.join(' · ')} · Catalog ${library}</span>
+              <span class="ref-note">${note}</span>
             </li>`,
           ).join('')}
         </ul>
@@ -573,19 +568,6 @@ Back-substitute:
     <section class="exhibit" id="challenge" aria-label="Challenge"></section>
 
   </main>
-
-  <section class="lecture-reading" id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
-
-  <footer class="page-footer">
-      <p>Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-ed25519-forge/" target="_blank" rel="noopener noreferrer">crypto-lab-ed25519-forge</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-nonce-lattice/" target="_blank" rel="noopener noreferrer">crypto-lab-nonce-lattice</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-rsa-forge/" target="_blank" rel="noopener noreferrer">crypto-lab-rsa-forge</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/" target="_blank" rel="noopener noreferrer">crypto-lab-bitcoin-wallet</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-jwt-forge/" target="_blank" rel="noopener noreferrer">crypto-lab-jwt-forge</a>
-      </p>
-      <p>Educational ECDSA lab — not for production signing. Curve arithmetic by <span class="mono">@noble/curves</span>; ECDSA, the attack, RFC 6979, and the toy curve are implemented from scratch in this repo.</p>
-  </footer>
 `;
 
 app.innerHTML = html;
@@ -593,10 +575,6 @@ app.innerHTML = html;
   const main = app.querySelector('main');
   if (main) mountKeyChallenge(main);
 }
-
-const reading = document.getElementById('lecture-reading');
-if (!reading) throw new Error('Missing Further reading section.');
-reading.innerHTML = readingSectionMarkup();
 
 const redirectLegacyChallengeHash = (): void => {
   if (location.hash !== '#attack-challenge' && location.hash !== '#student-adversary') return;
@@ -898,31 +876,5 @@ queueMicrotask(async () => {
 // index.html before first paint, so there is nothing for this module to set,
 // read, or offer a way to change.
 
-// --- Active-section highlighting in the top navigation ---------------------
-const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('#topnav a'));
-const sectionById = new Map(
-  navLinks
-    .map((link) => {
-      const id = link.getAttribute('href')?.slice(1) ?? '';
-      const section = document.getElementById(id);
-      return section ? ([section, link] as const) : null;
-    })
-    .filter((entry): entry is readonly [HTMLElement, HTMLAnchorElement] => entry !== null),
-);
-
-if (sectionById.size > 0 && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const link = sectionById.get(entry.target as HTMLElement);
-        if (!link) continue;
-        if (entry.isIntersecting) {
-          navLinks.forEach((l) => l.removeAttribute('aria-current'));
-          link.setAttribute('aria-current', 'true');
-        }
-      }
-    },
-    { rootMargin: '-45% 0px -50% 0px' },
-  );
-  for (const section of sectionById.keys()) observer.observe(section);
-}
+// --- Mark the exhibit being read on the exhibit strip ----------------------
+trackExhibitStrip();

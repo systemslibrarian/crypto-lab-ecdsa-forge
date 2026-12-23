@@ -26,7 +26,8 @@ The demo visualizes ECDSA on both a hand-checkable toy curve and real 256-bit ke
 4. **RFC 6979 Deterministic Nonces.** Compare random and deterministic signing and exercise the control.
 5. **ECDSA in the Wild.** Scope real deployment examples without claiming every protocol operation is ECDSA.
 6. **ECDSA vs Ed25519.** Compare nonce discipline, encodings, and deployment tradeoffs.
-7. **Challenge.** Implement `recover(oracle) -> bytes` in Python and measure exact-key recovery.
+7. **Glossary & Sources.** Look up every term and the sources behind the claims.
+8. **Challenge.** Implement `recover(oracle) -> bytes` in Python and measure exact-key recovery.
 
 ## What Can Go Wrong
 
@@ -50,14 +51,6 @@ cd crypto-lab-ecdsa-forge
 npm install
 npm run dev
 ```
-
-## Related Demos
-
-- [crypto-lab-ed25519-forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/) — EdDSA with deterministic nonces by construction, its own encoding and implementation requirements, and the same broad quantum discrete-log threat.
-- [crypto-lab-nonce-lattice](https://systemslibrarian.github.io/crypto-lab-nonce-lattice/) — recovers ECDSA keys from biased nonces via the hidden number problem and LLL.
-- [crypto-lab-rsa-forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/) — the other classic signature family (RSA, PSS, PKCS#1) and its pitfalls.
-- [crypto-lab-bitcoin-wallet](https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/) — secp256k1 keys in the BIP-32/39 wallet ecosystem ECDSA signs for.
-- [crypto-lab-jwt-forge](https://systemslibrarian.github.io/crypto-lab-jwt-forge/) — JWT/JWS attacks including ES256 and key-confusion failures.
 
 ## Development
 
@@ -100,13 +93,7 @@ the starter, worked solutions, shared fixtures, and dependency-free tests. As on
 page, its program sees only `challenge` and `sign`, has the same helpers in scope,
 and the first broken rule ends the run even when the program catches the error.
 
-## Primary Sources
-
-- **What Is ECDSA?; The Math You Can See; The Nonce-Reuse Attack; Challenge.** Certicom Research, “SEC 1: Elliptic Curve Cryptography,” Version 1.0, Standards for Efficient Cryptography, 2000, pp. 37–39. [Official source (no DOI)](https://www.secg.org/SEC1-Ver-1.0.pdf).
-- **What Is ECDSA?; RFC 6979 Deterministic Nonces.** National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS PUB 186-5, 2023, pp. 24–25. [doi:10.6028/nist.fips.186-5](https://doi.org/10.6028/nist.fips.186-5).
-- **RFC 6979 Deterministic Nonces; Challenge.** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, RFC Editor, 2013, pp. 10–12 and 33. [doi:10.17487/rfc6979](https://doi.org/10.17487/rfc6979).
-- **The Nonce-Reuse Attack; Challenge.** Jamie Gilchrist, William J. Buchanan and Keir Finlow-Bates, “Breaking ECDSA with Two Affinely Related Nonces,” Cryptology ePrint Archive, Report 2025/705, 2025, pp. 6–7. [Official source (no DOI)](https://eprint.iacr.org/2025/705).
-- **RFC 6979 Deterministic Nonces.** Ilia Prosianoi, “Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations,” arXiv:2611.18449v1, 2026, pp. 1–3 and 16–21. [doi:10.48550/arXiv.2611.18449](https://doi.org/10.48550/arXiv.2611.18449) (DataCite record; Crossref has no record for this registrar).
+## Comparison Table Sources
 
 The comparison table separates private-key inputs from public-key encodings: [SEC 1 v2.0 §2.3.3](https://www.secg.org/sec1-v2.pdf) specifies the compressed and uncompressed point formats; [RFC 8032 §5.1](https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1) specifies Ed25519. Encoded byte counts are not security-bit counts, and [Shor's algorithm](https://arxiv.org/abs/quant-ph/9508027) threatens the discrete-log basis of both signature families on a sufficiently capable quantum computer. Fault tolerance controls errors during computation. Q-Day for either scheme also requires the capacity and speed to forge signatures for real keys.
 
@@ -117,6 +104,32 @@ The comparison table separates private-key inputs from public-key encodings: [SE
 ## License
 
 Educational demo repository.
+
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **ECDSA specification (SEC 1).** Certicom Research, “SEC 1: Elliptic Curve Cryptography,” Version 1.0, Standards for Efficient Cryptography, 2000, pp. 37–39. [Official source (no DOI)](https://www.secg.org/SEC1-Ver-1.0.pdf). What Is ECDSA?: Sections 4.1.3 and 4.1.4 give the signing and verification equations, including the nonzero component and range checks. The Math You Can See: The mathematical conventions connect scalar multiplication and public-key validation to the signature scheme used by the lab. The Nonce-Reuse Attack: The standard signing equation supplies the two equations eliminated by the exact-reuse and related-nonce attacks. Challenge: It defines ECDSA key pairs and signatures. A win needs your 32-byte number d to give the published public key Q = d·G.
+- **Digital Signature Standard.** National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS PUB 186-5, 2023, pp. 24–25. [doi:10.6028/nist.fips.186-5](https://doi.org/10.6028/nist.fips.186-5). What Is ECDSA?: Section 6.4.1 states the current deterministic ECDSA generation procedure and its exceptional failure rule. RFC 6979 Deterministic Nonces: Step 11 differs from the RFC erratum path when deterministic signing produces a zero signature component; the page states that distinction.
+- **Deterministic nonce derivation (RFC 6979).** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, RFC Editor, 2013, pp. 10–12 and 33. [doi:10.17487/rfc6979](https://doi.org/10.17487/rfc6979). RFC 6979 Deterministic Nonces: Section 3.2 defines the HMAC-DRBG sequence, while Appendix A.2.5 supplies the P-256 known-answer vector used by the tests. Challenge: Its section “Generation of k” gives the way the control’s signer makes each nonce from the private key and the message hash.
+- **Key recovery from two related nonces.** Jamie Gilchrist, William J. Buchanan and Keir Finlow-Bates, “Breaking ECDSA with Two Affinely Related Nonces,” Cryptology ePrint Archive, Report 2025/705, 2025, pp. 6–7. [Official source (no DOI)](https://eprint.iacr.org/2025/705). The Nonce-Reuse Attack: Section 4 derives private-key recovery for two known affinely related nonces and states the required invertible denominator. Challenge: The related-nonce exercise is the affine case k2 = a·k1 + b with a = 1 and b = 1. The attack needs the denominator s2·r1 − s1·r2 to be nonzero modulo n.
+- **What the security of RFC 6979 nonces assumes.** Ilia Prosianoi, “Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations,” arXiv:2611.18449v1, 2026, pp. 1–3 and 16–21. [doi:10.48550/arXiv.2611.18449](https://doi.org/10.48550/arXiv.2611.18449). RFC 6979 Deterministic Nonces: Sections 1–3 isolate the transcript-security assumption, and Appendix B supplies the secp256k1 digest-at-least-order vector.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Ed25519 Forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/)
+- [Nonce Lattice](https://systemslibrarian.github.io/crypto-lab-nonce-lattice/)
+- [RSA Forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/)
+- [Bitcoin Wallet](https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/)
+- [JWT Forge](https://systemslibrarian.github.io/crypto-lab-jwt-forge/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

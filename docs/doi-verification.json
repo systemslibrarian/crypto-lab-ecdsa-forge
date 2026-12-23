@@ -1,0 +1,42 @@
+{
+  "checkedUtc": "2026-12-11",
+  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts and README.md: the relevant saved-library sections were read before the notes were written, and DOI metadata was checked on 11 December 2026. Nothing was looked up again when this file was made.",
+  "records": [
+    {
+      "doi": "10.6028/nist.fips.186-5",
+      "title": "Digital Signature Standard (DSS)",
+      "authors": ["National Institute of Standards and Technology (US)"],
+      "year": 2023,
+      "venue": "FIPS PUB 186-5",
+      "pages": "24-25",
+      "catalogId": "CL11487",
+      "citation": "National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS PUB 186-5, 2023, pp. 24–25.",
+      "checkedUtc": "2026-12-11"
+    },
+    {
+      "doi": "10.17487/rfc6979",
+      "title": "Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA)",
+      "authors": ["T. Pornin"],
+      "year": 2013,
+      "venue": "RFC 6979",
+      "publisher": "RFC Editor",
+      "pages": "10-12, 33",
+      "catalogId": "CL21398",
+      "citation": "T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, RFC Editor, 2013, pp. 10–12 and 33.",
+      "checkedUtc": "2026-12-11"
+    },
+    {
+      "doi": "10.48550/arXiv.2611.18449",
+      "title": "Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations",
+      "authors": ["Ilia Prosianoi"],
+      "year": 2026,
+      "venue": "arXiv:2611.18449v1",
+      "pages": "1-3, 16-21",
+      "catalogId": "CL11015",
+      "citation": "Ilia Prosianoi, “Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations,” arXiv:2611.18449v1, 2026, pp. 1–3 and 16–21.",
+      "verifiedWith": "DataCite",
+      "registrarNote": "The arXiv DOI is registered with DataCite; Crossref correctly returns no record for that registrar.",
+      "checkedUtc": "2026-12-11"
+    }
+  ]
+}

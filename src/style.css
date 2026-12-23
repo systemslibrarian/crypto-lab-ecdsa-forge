@@ -26,6 +26,9 @@
      ~1.0:1 against the panel behind them, so their border is the sole boundary and
      WCAG 2.1 SC 1.4.11 requires 3:1. --line is unchanged for decorative rules. */
   --line-strong: #476293;
+  /* Cell lines of the exhibit strip: 3.5:1 or more against the page (its lightest
+     wash included), 4.8:1 against a cell and 4.1:1 against a hovered cell. */
+  --control-border: #7088b8;
   --ok: #4dffa3;
   --bad: #ff5c80;
   --pub: #3fd8ff;
@@ -41,7 +44,6 @@
   --btn-border: #416299;
   --btn-safe-bg: linear-gradient(180deg, #0f4025, #0f3320);
   --btn-danger-bg: linear-gradient(180deg, #4b1022, #380f1b);
-  --topbar-bg: rgba(10, 14, 22, 0.82);
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --focus: var(--gold);
 }
@@ -59,6 +61,7 @@
   --ink-2: #4b5a78;
   --line: #c5cfe3;
   --line-strong: #788fbe;
+  --control-border: #5f76a6;
   --ok: #097039; /* dark enough for AA on the tinted --safe-bg badge */
   --bad: #c81e4a;
   --pub: #0a6aa8;
@@ -74,7 +77,6 @@
   --btn-border: #6e89be;
   --btn-safe-bg: linear-gradient(180deg, #e3f6ea, #d3eedd);
   --btn-danger-bg: linear-gradient(180deg, #fce3ea, #f7d3dd);
-  --topbar-bg: rgba(244, 246, 252, 0.85);
   --shadow: 0 10px 30px rgba(20, 33, 61, 0.12);
   --focus: #0a6aa8;
 }
@@ -108,11 +110,13 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-#app {
+/* One content column for the lab (#app, which holds <main>) and the end of the page after
+   it: Further reading, Related demos and the verse share the exhibits' edges. */
+.page-column {
   --accent: var(--pub);
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 0 1.2rem 2rem;
+  padding: 0 1.2rem;
 }
 
 .challenge-callout {
@@ -127,20 +131,6 @@ body {
   color: var(--pub);
   font-weight: 800;
 }
-
-.lecture-reading {
-  margin: 1.2rem 0 0;
-  padding: 1.1rem 1.2rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-.lecture-reading h2 { margin-top: 0; }
-.lecture-reading li + li { margin-top: 0.9rem; }
-.lecture-reading a { color: var(--pub); }
-.reading-refs { display: block; color: var(--pub); font-weight: 800; }
-.reading-why { margin: 0.25rem 0 0; color: var(--ink-1); }
 
 /* ---------- Accessibility helpers ---------- */
 .sr-only {
@@ -175,74 +165,55 @@ body {
   transform: translateY(0);
 }
 
-/* ---------- Top navigation ---------- */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 -1.2rem; /* bleed to the #app padding edges */
-  padding: 0.6rem 1.2rem;
-  background-color: var(--topbar-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-weight: 800;
-  color: var(--ink-0);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.brand-mark {
-  color: var(--pub);
-  font-size: 1.15rem;
-}
-
-.topnav {
-  display: flex;
-  gap: 0.25rem;
-  list-style: none;
+/* ---------- Exhibit strip ---------- */
+/* A numbered jump menu to every exhibit, then the Challenge. --strip-line is the cell
+   boundary: each cell draws its own top and left line and the list draws the right and
+   bottom edge, so every cell keeps a 3:1 edge. The grid gap of .page spaces it. */
+.exhibit-strip { --strip-line: var(--control-border); margin: 0; }
+.exhibit-strip > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
   margin: 0;
   padding: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  flex: 1;
-  -webkit-overflow-scrolling: touch;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
 }
-
-.topnav li {
-  color: inherit;
-}
-
-.topnav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  white-space: nowrap;
-  color: var(--ink-2);
-  text-decoration: none;
-  font-size: 0.92rem;
-  font-weight: 600;
-  padding: 0.45rem 0.6rem;
-  border-radius: var(--radius-sm);
-}
-
-.topnav a:hover {
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
+  background: var(--surface);
   color: var(--ink-0);
-  background-color: var(--surface-2);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-
-.topnav a[aria-current='true'] {
-  color: var(--pub);
-  background-color: var(--surface-2);
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--ink-2); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 0; }
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 .theme-toggle {
@@ -279,7 +250,6 @@ body {
 .page {
   display: grid;
   gap: 1.2rem;
-  padding-top: 1.2rem;
 }
 
 /* A grid item's default `min-width: auto` is its min-content width, so ONE wide
@@ -307,7 +277,7 @@ body {
 }
 
 .exhibit {
-  scroll-margin-top: 4.5rem; /* clear the sticky nav on anchor jump */
+  scroll-margin-top: 5rem; /* land just under the sticky top bar on a strip jump */
 }
 
 .hero {
@@ -633,18 +603,40 @@ td.warn {
   font-weight: 700;
 }
 
-.page-footer {
-  /* Sits outside <main> so its contentinfo role is not nested inside another
-     landmark; the margin replaces the grid gap it used to get from .page. */
-  margin-top: 1.2rem;
-  color: var(--ink-2);
-  font-size: 0.9rem;
-  text-align: center;
-  padding: 0.5rem 0 0;
+/* ---------- The end of the page: Further reading, Related demos, the verse ---------- */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
 }
-
-.page-footer p {
-  color: var(--ink-2);
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--ink-1); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+#further-reading a { color: var(--accent); }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--accent); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--ink-2); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
 }
 
 /* ---------- Responsive ---------- */
@@ -655,18 +647,8 @@ td.warn {
 }
 
 @media (max-width: 720px) {
-  #app {
-    padding: 0 0.8rem 1.6rem;
-  }
-
-  .topbar {
-    margin: 0 -0.8rem;
-    padding: 0.5rem 0.8rem;
-    gap: 0.5rem;
-  }
-
-  .brand-text {
-    display: none; /* keep the mark, save horizontal space */
+  .page-column {
+    padding: 0 0.8rem;
   }
 
   .theme-label {
