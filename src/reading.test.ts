@@ -14,9 +14,12 @@ const generatedSection = page.slice(
 describe('Further reading data', () => {
   it('pins every reviewed DOI and official source in rendered order', () => {
     expect(READING_LIST.flatMap((paper) => paper.doi ? [paper.doi] : [])).toEqual([
+      '10.1007/s102070100002',
       '10.6028/nist.fips.186-5',
       '10.17487/rfc6979',
+      '10.1109/icbc67748.2026.11575555',
       '10.48550/arXiv.2611.18449',
+      '10.1109/eurosp.2018.00031',
     ]);
     expect(READING_LIST.flatMap((paper) => paper.officialSource ? [paper.officialSource] : [])).toEqual([
       'https://www.secg.org/SEC1-Ver-1.0.pdf',

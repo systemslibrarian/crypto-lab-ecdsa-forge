@@ -1,7 +1,20 @@
 {
   "checkedUtc": "2026-12-11",
-  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts and README.md: the relevant saved-library sections were read before the notes were written, and DOI metadata was checked on 11 December 2026. Nothing was looked up again when this file was made.",
+  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts and README.md: the relevant saved-library sections were read before the notes were written, and DOI metadata was checked on 11 December 2026. Nothing was looked up again when this file was made. The records that carry metadataSource were added on 23 December 2026 after a check of each DOI against OpenAlex.",
   "records": [
+    {
+      "doi": "10.1007/s102070100002",
+      "title": "The Elliptic Curve Digital Signature Algorithm (ECDSA)",
+      "authors": ["Don B. Johnson", "Alfred Menezes", "Scott A. Vanstone"],
+      "year": 2001,
+      "venue": "International Journal of Information Security",
+      "publisher": "Springer Science+Business Media",
+      "pages": "36-63",
+      "catalogId": "CL29222",
+      "citation": "Don B. Johnson, Alfred Menezes and Scott A. Vanstone, “The Elliptic Curve Digital Signature Algorithm (ECDSA),” International Journal of Information Security, vol. 1, no. 1, 2001, pp. 36–63.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s102070100002",
+      "checkedUtc": "2026-12-23"
+    },
     {
       "doi": "10.6028/nist.fips.186-5",
       "title": "Digital Signature Standard (DSS)",
@@ -26,6 +39,20 @@
       "checkedUtc": "2026-12-11"
     },
     {
+      "doi": "10.1109/icbc67748.2026.11575555",
+      "title": "Chain Reactions: How Nonce Collisions in ECDSA Compromise Polygon MEV Searchers",
+      "authors": ["Yash Madhwal", "Andrey Seoev", "Raffaele Della Pietra", "Anastasiia Smirnova", "Yury Yanovich"],
+      "year": 2026,
+      "venue": "IEEE International Conference on Blockchain and Cryptocurrency (ICBC)",
+      "publisher": "Institute of Electrical and Electronics Engineers",
+      "pages": "1-3",
+      "catalogId": "ARX-2605.21498v1",
+      "citation": "Yash Madhwal, Andrey Seoev, Raffaele Della Pietra, Anastasiia Smirnova and Yury Yanovich, “Chain Reactions: How Nonce Collisions in ECDSA Compromise Polygon MEV Searchers,” IEEE International Conference on Blockchain and Cryptocurrency (ICBC), 2026, pp. 1–3.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/icbc67748.2026.11575555",
+      "catalogNote": "The Master Catalog row cites the arXiv preprint (10.48550/arXiv.2605.21498); OpenAlex resolves that DOI to this published ICBC 2026 version, whose DOI is cited here.",
+      "checkedUtc": "2026-12-23"
+    },
+    {
       "doi": "10.48550/arXiv.2611.18449",
       "title": "Deterministic ECDSA on secp256k1: the RFC 6979 assumption, a counterexample, and the state of deployed implementations",
       "authors": ["Ilia Prosianoi"],
@@ -37,6 +64,20 @@
       "verifiedWith": "DataCite",
       "registrarNote": "The arXiv DOI is registered with DataCite; Crossref correctly returns no record for that registrar.",
       "checkedUtc": "2026-12-11"
+    },
+    {
+      "doi": "10.1109/eurosp.2018.00031",
+      "title": "Attacking Deterministic Signature Schemes Using Fault Attacks",
+      "authors": ["Damian Poddebniak", "Juraj Somorovsky", "Sebastian Schinzel", "Manfred Lochter", "Paul Rösler"],
+      "year": 2018,
+      "venue": "IEEE European Symposium on Security and Privacy",
+      "publisher": "Institute of Electrical and Electronics Engineers",
+      "pages": "338-352",
+      "catalogId": "EP2017-1014",
+      "citation": "Damian Poddebniak, Juraj Somorovsky, Sebastian Schinzel, Manfred Lochter and Paul Rösler, “Attacking Deterministic Signature Schemes Using Fault Attacks,” IEEE European Symposium on Security and Privacy, 2018, pp. 338–352.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/eurosp.2018.00031",
+      "catalogNote": "The Master Catalog row gives 2017, the year of ePrint 2017/1014; OpenAlex gives 2018 for this published version.",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }
