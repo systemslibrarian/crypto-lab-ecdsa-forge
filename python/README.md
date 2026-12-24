@@ -31,7 +31,8 @@ private key `d` (a number from 1 to n - 1) and the public key `Q = d·G`.
 You win a game when `d·G` equals the published public key. The first broken rule (a second
 `challenge`, a fifth `sign`, a message that is empty or too long, an argument that is not bytes,
 or an answer that is not 32 bytes) ends the run with an error, even when your program catches
-the error. The page also stops a game after 4 seconds.
+the error. As on the page, your program may use 4 seconds for each game; more than that ends the
+run too.
 
 Two more rules, the same as on the page:
 
@@ -59,12 +60,13 @@ Add `--trials 100` to play more games (the default is 20).
 - `run_game.py`: plays the games and counts the wins. As on the page, your program gets only
   `challenge` and `sign`, and the helpers `hex`, `xor`, `blocks`, `concat`, `equal`,
   `complement` and `fill` are in scope (`hex` turns hex text into bytes).
-- `labkit/`: the helper functions. You do not need to read them.
+- `labkit/`: the helper functions, and the code that runs your program in its own process. You do
+  not need to read them.
 - `tests/` and `fixtures/`: checks for the kit itself. Run them with
   `python3 -m unittest discover -s tests`.
 
-On your own computer, a program can always find the game's secret by searching Python's memory.
-That is not the attack: the page keeps the secret outside Python, so only the page is a fair judge.
+As on the page, your program runs in its own Python process. The private key and the nonces stay
+in the other process.
 
 This kit is small teaching code that does the same ECDSA arithmetic as the page, which uses
 `@noble/curves`. Do not use it to sign anything real.

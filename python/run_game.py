@@ -6,6 +6,10 @@
 
 The three policies are the three exercises on the page:
 reuse (Nonce reuse), counter (Related nonces) and rfc6979 (Control: RFC 6979).
+
+As on the page, your program runs in its own Python process. It gets an oracle with
+challenge and sign and nothing else, and it may use 4 seconds for each game. The first
+broken rule ends the whole run and never counts as a win or a loss.
 """
 
 from __future__ import annotations
@@ -19,10 +23,12 @@ import sys
 from pathlib import Path
 
 from labkit import helpers
+from labkit.separate_process import GameStopped, Runner, child_main
 from oracle import Oracle
 
 POLICIES = ("reuse", "counter", "rfc6979")
 PUBLIC_METHODS = ("challenge", "sign")
+TIME_LIMIT = 4.0  # seconds in one game, as on the page; the kit does not count the time inside the oracle
 # The page runs the first of these functions that your file defines, so a helper
 # named adversary or forge would run instead of recover. The kit does the same.
 ENTRY_POINTS = ("adversary", "forge", "recover", "predict", "build_input", "attack")
@@ -30,8 +36,13 @@ PENDING_MESSAGE = "Await every oracle call before returning your result."
 
 
 def load_program(path):
+    """Load a program into this process. The kit's own tests do this; main() does not."""
+    return load_source(Path(path).read_text(encoding="utf-8"), path)
+
+
+def load_source(source, path):
     """Compile the program once. Every game then runs it again from a fresh start, as on the page."""
-    code = compile(Path(path).read_text(encoding="utf-8"), str(path), "exec")
+    code = compile(source, str(path), "exec")
 
     def start():
         namespace = {"__name__": "__student__"}
@@ -139,9 +150,8 @@ def open_oracle(game, awaited=False):
     return PublicOracle(), errors, pending
 
 
-def play(recover, policy, game=None):
-    """Play one game (a fresh one unless `game` is given) and return True for a win."""
-    game = game if game is not None else Oracle(policy)
+def answer_of(recover, game):
+    """Run the program once against this game and return its answer, as the page sends it."""
     oracle, errors, pending = open_oracle(game, awaited=inspect.iscoroutinefunction(recover))
     try:
         answer = recover(oracle)
@@ -158,7 +168,18 @@ def play(recover, policy, game=None):
         raise RuntimeError(PENDING_MESSAGE)
     if answer is None:
         raise TypeError("recover(oracle) finished without returning anything. End it with return d.to_bytes(32, 'big').")
-    return game.check(as_sent(answer))
+    return as_sent(answer)
+
+
+def play(recover, policy, game=None):
+    """Play one game in this process and return True for a win. For the kit's own tests."""
+    game = game if game is not None else Oracle(policy)
+    return game.check(answer_of(recover, game))
+
+
+def open_runner(source, path="<your program>", time_limit=TIME_LIMIT):
+    """Start the separate process that runs this program. The games stay here."""
+    return Runner(__file__, source, path, time_limit, lambda game: list(PUBLIC_METHODS), as_sent, lambda game, answer: game.check(answer))
 
 
 def wilson(wins, trials):
@@ -177,16 +198,27 @@ def main(argv=None):
     parser.add_argument("--policy", choices=POLICIES, default="reuse", help="which signer to attack (default reuse)")
     parser.add_argument("--trials", type=int, default=20, help="how many fresh games to play (default 20)")
     args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):  # a message with an unusual character must not stop the run
+        sys.stdout.reconfigure(errors="backslashreplace")
     if not 1 <= args.trials <= 1_000:
         parser.error("--trials must be from 1 to 1000")
-    start = load_program(args.program)
-    wins = 0
-    for _ in range(args.trials):
-        wins += int(play(start(), args.policy))
+    source = args.program.read_text(encoding="utf-8")
+    wins, number = 0, 1
+    try:
+        with open_runner(source, args.program) as runner:
+            for number in range(1, args.trials + 1):
+                wins += int(runner.play(Oracle(args.policy)))
+    except GameStopped as stop:
+        print(f"game {number} stopped: {stop}")
+        print("The run ends here, as on the page. A stopped game is not a win and not a loss.")
+        return 1
     low, high = wilson(wins, args.trials)
     print(f"policy={args.policy} successes={wins}/{args.trials} rate={wins / args.trials:.6f} 95% interval {low:.2f} to {high:.2f}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if sys.argv[1:] == ["--child"]:
+        child_main(load_source, answer_of)
+    else:
+        sys.exit(main())
