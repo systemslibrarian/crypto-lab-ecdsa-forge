@@ -38,7 +38,7 @@ async function checkGradientContrast(page: Page, selector: string) {
 /**
  * WCAG regression gate. Deploys are already gated on the NIST KAT vectors;
  * this gates them on accessibility the same way. Scans the full page with
- * every <details> expanded, in both themes.
+ * every <details> expanded, in the page's dark theme, which is its only one.
  *
  * The page is a single scrollable document (no modals). The one collapsible
  * region is <details id="attack-detail">; we open every <details> before

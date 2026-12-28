@@ -56,14 +56,14 @@ npm run dev
 
 - Install: `npm install`
 - Build: `npm run build`
-- Unit tests (Vitest): `npm test` — 69 tests across 8 files.
+- Unit tests (Vitest): `npm test` — 71 tests across 9 files.
   - `test/ecdsa.test.ts` — real 256-bit sign/verify round-trips, forgery rejection, and the modular-arithmetic helpers, on both secp256k1 and P-256.
   - `test/attack.test.ts` — nonce-reuse key recovery equals the victim key exactly, the forged signature verifies under the victim public key, and recovery correctly refuses when nonces differ.
   - `test/rfc6979.test.ts` — deterministic-nonce reproducibility, the RFC 6979 Appendix A.2.5 and secp256k1 `h >= n` known-answer vectors, plus injected RFC/EID 3812 `r = 0` / `s = 0` retry paths that advance to a valid candidate.
   - `test/toycurve.test.ts` — hand-checkable toy-curve group structure, ECDSA, and exhaustive nonce-reuse recovery across all `(d, k, e1, e2)`.
 - Python kit tests: `npm run test:python` — 22 dependency-free tests: the shared fixtures, the worked programs and the starter, the scorer, the message and call limits, and `run_game.py`, which gives a program only `challenge` and `sign`, ends the run at the first broken rule or at an async call without `await`, picks the function to run in the same order as the page, and runs the program in its own process, out of reach of the private key.
-- Browser gate (Playwright): `npm run test:a11y` — 29 tests against the production build, including zero axe violations in both themes (builds are gated on this in CI).
-  - `e2e/a11y.spec.ts` — axe-core WCAG A/AA scan in both themes, every `<details>` expanded.
+- Browser gate (Playwright): `npm run test:a11y` — 29 tests against the production build, including zero axe violations on the whole page in its dark theme and on the Challenge states in both palettes, dark and the stylesheet's unused light one (builds are gated on this in CI).
+  - `e2e/a11y.spec.ts` — axe-core WCAG A/AA scan in the page's dark theme, every `<details>` expanded.
   - `e2e/claims.spec.ts` — the page's load-bearing claims, asserted against the rendered DOM: the recovered private key equals the victim key *and* derives the published public key, the captured signatures verify, the toy panel's integers are re-derived independently, every failure path (no key, no signature, tampered message, identical hashes, degenerate nonce, RFC 6979) is reached and explains itself, and the 18 plotted toy points plus 𝒪 account for the claimed order n = 19.
 - Challenge mutations: `npm run test:student-mutations` — 24 source mutations of the challenger and the exercise list, each killed by its owning test with bundle-hash restoration evidence.
 
