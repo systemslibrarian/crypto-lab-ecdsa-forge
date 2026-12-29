@@ -1,30 +1,30 @@
 {
-  "recordedAt": "2026-12-23T02:32:35.427Z",
+  "recordedAt": "2026-12-29T15:37:16.553Z",
   "baselinePassed": 22,
   "baselineBuildPassed": true,
   "baselineBundle": {
-    "file": "index-CLVgKEd_.js",
-    "sha256": "53db11cd0efba688c348d266641dbc82003072833539060eac719bb139439c64"
+    "file": "index-BE7GBVpp.js",
+    "sha256": "63979f04e948bf17e7a6b84c1bd0f664611fe548c3f847cd3b4637099a551a38"
   },
   "validationCommand": "npm run build",
   "sources": {
     "src/key-challenge.ts": "a31bc6f414cdd9b6456fc0e826dc5df08ab7f7338a31a38ae78f435afec54924",
-    "src/student-challenge.ts": "1e8d824d3ef84f103635bc78522fd04a89d0bf5eed986c812ada273761128dc9"
+    "src/student-challenge.ts": "84aaf63ddde1cd80bc3f3aad9663b6ac2842992cb9307394c9c4d9e2cd12b48d"
   },
   "testsSha256": {
     "test/key-challenge.test.ts": "39273f74f75c05d3392d18dba94a42a41eb1ddf7bff9c92e3fc1aebd493ae8e8"
   },
   "runnerSha256": "da4d7dd178c16c146c2598e01d58d70844d242a384eb367122e69a5d2d14125f",
   "sharedRunner": {
-    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
-    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#095510c3304e124b615f1a908b40274aa55b1581",
+    "integrity": "sha512-f5uwAAixFqJPiHCsclD9GTjSzUKTH6ukj7tJMrYwDrn/DlSnp8Iz+FxnBJEvSfz2ucvJ1rSQckrg9mu9FK1Exw=="
   },
   "mutations": [
     {
       "name": "scorer accepts every answer",
       "owner": "worked programs neither program recovers a key under RFC 6979",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:278:59\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:278:59\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "games made by the page each exercise plays its own nonce policy",
@@ -33,8 +33,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-DrkSygoa.js",
-        "sha256": "72878c883a16824582674a1d21c2cac3fb17210a7d11366b96f19d2968a25386"
+        "file": "index-CWi7hL1d.js",
+        "sha256": "76ec727ad0d44d9199655fe4f58bd453c18755240fc112da584124492671cde0"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -46,14 +46,14 @@
       "name": "scorer compares the x-coordinate only",
       "owner": "key-recovery challenger accepts exactly the private key, checked through d·G",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:75:39\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ"
+        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:75:39\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhX"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-B7N0_J6Z.js",
-        "sha256": "bfb6caefaaf50b9e79f3bd2445985dbabfc3aa78f384ff815db36c240fc3fa2d"
+        "file": "index-DLJ4995q.js",
+        "sha256": "bff525118f3497b04601ac78a18d882a5a07630f1b3c7ae2a8adddcb810ac7f6"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -65,7 +65,7 @@
       "name": "reuse signer steps its nonce",
       "owner": "key-recovery challenger reuse signs with one nonce: every r is equal and every signature verifies",
       "failureMessages": [
-        "AssertionError: expected 4 to be 1 // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:85:48\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 4 to be 1 // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:85:48\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "key-recovery challenger reproduces the shared browser/Python oracle fixtures, including multi-block messages",
@@ -75,8 +75,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CE_BAY_o.js",
-        "sha256": "22c4334659a282affbcf908403bcc07375375a1378857eb4b3dac1853e13d976"
+        "file": "index-CC7C2A2P.js",
+        "sha256": "3e9483c222432a4521778ae083db1f20deb2abc29dd8619081f59178a7b1f7cc"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -88,7 +88,7 @@
       "name": "counter steps by two",
       "owner": "key-recovery challenger counter steps the nonce by exactly one per signature",
       "failureMessages": [
-        "AssertionError: expected 2n to be 1n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:105:32\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 2n to be 1n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:105:32\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "key-recovery challenger reproduces the shared browser/Python oracle fixtures, including multi-block messages",
@@ -98,8 +98,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CtmL5k9O.js",
-        "sha256": "3d6111b3d36f5028675443932b4a9715539d6a70c820ea4d9b0a3ea7aced710a"
+        "file": "index-DvHZTXZT.js",
+        "sha256": "43e5b389c72b94d66fd8e59139966e980e00093d71c4367e9be9a38c3fa221d8"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -111,7 +111,7 @@
       "name": "control signs with a reused random nonce",
       "owner": "key-recovery challenger rfc6979 returns the RFC 6979 signature of the lab’s own signer",
       "failureMessages": [
-        "AssertionError: expected 44399947236307009144410424037206112871…n to be 10538546215107400033071477043825469008…n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:113:24\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 44399947236307009144410424037206112871…n to be 10538546215107400033071477043825469008…n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:113:24\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "key-recovery challenger reproduces the shared browser/Python oracle fixtures, including multi-block messages",
@@ -121,8 +121,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CyW8a3i_.js",
-        "sha256": "f57d71a6ac1fef24f86fa491afb1afc3abf05fb18dcb2557604edaa4c5ee36d8"
+        "file": "index-aF4aiWxC.js",
+        "sha256": "09efb65c36aea2be963a4d3ea9735fbd723427cab7fbf50708c5122d1a926816"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -134,7 +134,7 @@
       "name": "reported z is not the signed hash",
       "owner": "key-recovery challenger reuse signs with one nonce: every r is equal and every signature verifies",
       "failureMessages": [
-        "AssertionError: expected 34356466678672179216206944866734405838…n to be 34356466678672179216206944866734405838…n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:88:30\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 34356466678672179216206944866734405838…n to be 34356466678672179216206944866734405838…n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:88:30\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "key-recovery challenger reproduces the shared browser/Python oracle fixtures, including multi-block messages",
@@ -146,8 +146,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-zHX59J98.js",
-        "sha256": "e924cfeceec86c891d2a6077adc9b18264b5f47fd8de25a51d790ef3eb0ef7be"
+        "file": "index-DV_1Cg4D.js",
+        "sha256": "5b84f5b2928c33c11eb98962f12b18fdcc5a13351a24b4081957ef871802e698"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -159,14 +159,14 @@
       "name": "fifth signature permitted",
       "owner": "key-recovery challenger refuses a fifth signature and stays failed",
       "failureMessages": [
-        "Error: promise resolved \"{ …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:120:57\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modul"
+        "Error: promise resolved \"{ …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:120:57\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_m"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-Bt5O5AOs.js",
-        "sha256": "bb4e30c175d51456623663fb697fb3297bd17f954df8ac674d92b7786ffb4b38"
+        "file": "index-Cj81diy1.js",
+        "sha256": "0ca1b20e958a3560d89cc11ce33ad8f45f996d81cbaee88bbb415366fa30fe52"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -178,7 +178,7 @@
       "name": "forgotten sticky failure",
       "owner": "key-recovery challenger refuses a fifth signature and stays failed",
       "failureMessages": [
-        "Error: promise resolved \"{ curve: 'secp256k1', …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:121:47\n    at async file:///home/user/crypto-lab-ec"
+        "Error: promise resolved \"{ curve: 'secp256k1', …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:121:47\n    at async file:///home/claude/labs/can"
       ],
       "otherFailures": [
         "key-recovery challenger a caught oracle error still ends the game: even the right key is not scored",
@@ -188,8 +188,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-VfsKJeOI.js",
-        "sha256": "57b2840e20ff4285b62642f8ee52d83c360927f588cb5ab02004c415b47c0dac"
+        "file": "index-DSKP3XmI.js",
+        "sha256": "1d7056e4efec39043abefb02b6eb845b9267e85d8034825515a50e8ed865f9b3"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -201,7 +201,7 @@
       "name": "oversize message accepted",
       "owner": "key-recovery challenger rejects malformed requests and answers with exact messages",
       "failureMessages": [
-        "Error: promise resolved \"{ …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:127:43\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modul"
+        "Error: promise resolved \"{ …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:127:43\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_m"
       ],
       "otherFailures": [
         "key-recovery challenger accepts messages of 1 and 256 bytes and names each refused message"
@@ -209,8 +209,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BknJQfye.js",
-        "sha256": "dc25fcab986254846711963d94b997c03297190966b6f9d75b19d22905bede68"
+        "file": "index-ZMHvSTHs.js",
+        "sha256": "8605225acc90d0dd76d1a0b04f5713a299977c81e7754b0a3144c126c7a34913"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -222,7 +222,7 @@
       "name": "31-byte answer accepted",
       "owner": "key-recovery challenger rejects malformed requests and answers with exact messages",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1737:25)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:133:40\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1737:25)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:133:40\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ."
       ],
       "otherFailures": [
         "key-recovery challenger a caught oracle error still ends the game: even the right key is not scored",
@@ -237,8 +237,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-ChGoffDN.js",
-        "sha256": "9c2f072b01637ca54e3b3ed4fb7bb52fb1ff42579055223d41e691b62ee95c3c"
+        "file": "index-DDBP3dmS.js",
+        "sha256": "e588a5c9b0fb468d7fdefc16d67afc098d6aada052f60b6d7da30e01f12f9a7d"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -250,7 +250,7 @@
       "name": "second challenge permitted",
       "owner": "key-recovery challenger publishes the public challenge exactly once and keeps the failure sticky",
       "failureMessages": [
-        "Error: promise resolved \"{ curve: 'secp256k1', …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:169:47\n    at async file:///home/user/crypto-lab-ec"
+        "Error: promise resolved \"{ curve: 'secp256k1', …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:169:47\n    at async file:///home/claude/labs/can"
       ],
       "otherFailures": [
         "key-recovery challenger a caught oracle error still ends the game: even the right key is not scored"
@@ -258,8 +258,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BmWcD9mF.js",
-        "sha256": "72f13c82845bb7b8185cf1cb0c31eecd5bb838a2a6c35306f4fa4346d5b35a07"
+        "file": "index-Dr0XaSxV.js",
+        "sha256": "2cba0cbecb2ecd5572e47abcc9229f509a442cf0f6030be2bc48999f17370511"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -271,14 +271,14 @@
       "name": "scored with a signature outstanding",
       "owner": "key-recovery challenger does not score an answer while a signature is outstanding, and closes after finish",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1737:25)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:176:54"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1737:25)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:176:54"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BPicgWhq.js",
-        "sha256": "9097bc10690a6464ec82e8e71f443683036e2409ad076d3b07fd4ea831b5e103"
+        "file": "index-DkbMXKtA.js",
+        "sha256": "602e9f5e7cc66005fe6895307eab8acd545cb4ad7ef2645a9b5e4aafe5976f58"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -290,14 +290,14 @@
       "name": "game stays open after finish",
       "owner": "key-recovery challenger does not score an answer while a signature is outstanding, and closes after finish",
       "failureMessages": [
-        "Error: promise resolved \"{ …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:180:55\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modul"
+        "Error: promise resolved \"{ …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:180:55\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_m"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-DVfGpJaf.js",
-        "sha256": "7b698b9046256aeadb6821f41348d790d633759a5d5b470465d8145ddef20ae8"
+        "file": "index-BPPqhdHa.js",
+        "sha256": "523be3ae2a61be384c07cba99fa269884114d0c267527381026b99869e11214f"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -309,7 +309,7 @@
       "name": "control publishes a different key encoding",
       "owner": "key-recovery challenger presents the same shape and the same errors in every policy",
       "failureMessages": [
-        "AssertionError: expected 2 to be 1 // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:201:34\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 2 to be 1 // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:201:34\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "key-recovery challenger reproduces the shared browser/Python oracle fixtures, including multi-block messages"
@@ -317,8 +317,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CBMoTdbR.js",
-        "sha256": "465c440b452f03bd1519b0dbf524d8edd3b0a7a857b9d57ea366a5a77c8cff25"
+        "file": "index-CLvl0QgA.js",
+        "sha256": "e36e880f9cb377f21388269559ae7532cc1a619a6cea30e28e39a4552e2d431b"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -330,14 +330,14 @@
       "name": "result record exports the private scalar",
       "owner": "key-recovery challenger does not export the private scalar, nonce state or random state",
       "failureMessages": [
-        "AssertionError: expected '{\"detail\":\"Your number d does not giv…' not to contain 'private'\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:187:28"
+        "AssertionError: expected '{\"detail\":\"Your number d does not giv…' not to contain 'private'\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:187:28"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CPDQh4bs.js",
-        "sha256": "6429a38d6583a9cc1c6e03f6c424cdf27884170fbab08679553e83992cd42466"
+        "file": "index-DB460n2m.js",
+        "sha256": "0c4f44bdc9142eda892528257eacc2be8e4e228e8d36b318c966817fbe9f7ca4"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -349,14 +349,14 @@
       "name": "256-byte message refused",
       "owner": "key-recovery challenger accepts messages of 1 and 256 bytes and names each refused message",
       "failureMessages": [
-        "AssertionError: 256-byte message: expected false to be true // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:141:46\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: 256-byte message: expected false to be true // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:141:46\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-C86bnFMd.js",
-        "sha256": "98691291b2ebca38e7dc0a859a5f26c1d596791e4dedf427d7dbb0fb11816ab0"
+        "file": "index-B6NnNjoP.js",
+        "sha256": "5e4344fb0267998650a284cc2c4b5ff9f765b585a3edfd8f592f19b33c95ae3e"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -368,7 +368,7 @@
       "name": "empty message accepted",
       "owner": "key-recovery challenger accepts messages of 1 and 256 bytes and names each refused message",
       "failureMessages": [
-        "Error: promise resolved \"{ …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:150:43\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modul"
+        "Error: promise resolved \"{ …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:150:43\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_m"
       ],
       "otherFailures": [
         "key-recovery challenger rejects malformed requests and answers with exact messages"
@@ -376,8 +376,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BBZoAAkN.js",
-        "sha256": "4e4b136b4691759e2cf2514d9c92e4857baa2b7d10e5cdf9f3ec582437db8d6b"
+        "file": "index-DmL13xw5.js",
+        "sha256": "6576c5f3df235d268d0075c820087f631992a00fed5d99f8f11b698967edee8a"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -389,14 +389,14 @@
       "name": "challenge accepts a call without None",
       "owner": "key-recovery challenger accepts messages of 1 and 256 bytes and names each refused message",
       "failureMessages": [
-        "Error: promise resolved \"{ curve: 'secp256k1', …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:153:45\n    at async file:///home/user/crypto-lab-ec"
+        "Error: promise resolved \"{ curve: 'secp256k1', …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:153:45\n    at async file:///home/claude/labs/can"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CO9T4xVj.js",
-        "sha256": "5fe3310e1d1228b59134cc3febf69e6a78e12c6ffc993a2d85b4ab663caa0bc6"
+        "file": "index-BD8FM5a0.js",
+        "sha256": "2ca00e3bd45bdbcf972510aa7587ca45902fe5d416b60e8106b65369d7f52212"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -408,14 +408,14 @@
       "name": "answer scored after a caught error",
       "owner": "key-recovery challenger a caught oracle error still ends the game: even the right key is not scored",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-ecdsa-forge/node_modules/chai/index.js:1737:25)\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:161:53\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/labs/cand/ecdsa-forge/node_modules/chai/index.js:1737:25)\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:161:53\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ."
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-DGeO1P1G.js",
-        "sha256": "339d32347d2bce689f779c2b663387ec4917536848426807e23e50a14f6944dd"
+        "file": "index-6ZPkU_L8.js",
+        "sha256": "ab2937430d659209c870eb8b9d52c1a0a677c14f7b2ab58c086e66e138bc8b23"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -427,14 +427,14 @@
       "name": "default random source is not random",
       "owner": "games made by the page draws a fresh key and fresh nonces from crypto.getRandomValues in every game",
       "failureMessages": [
-        "AssertionError: expected 1 to be 3 // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:235:25\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 1 to be 3 // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:235:25\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-AMYJMYmT.js",
-        "sha256": "a99bb75015a094426cfb9cc24579561524626cc7c19413b659707cb92cda37c5"
+        "file": "index-C94tXswb.js",
+        "sha256": "9e00ff0919f06e9d3effca00958681be2ecf6a0d96816e2eee564a0ce39fe0c8"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -446,14 +446,14 @@
       "name": "sampler accepts zero",
       "owner": "key-recovery challenger samples d uniformly from [1, n-1] by rejection",
       "failureMessages": [
-        "AssertionError: expected 0n to be 7n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:42:15\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3"
+        "AssertionError: expected 0n to be 7n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:42:15\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ."
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-n_i8vMzF.js",
-        "sha256": "47eb7088870bf68c5dba3ed0e7d5a35b349ef7e58cae9280e6edf0270f8a6ea3"
+        "file": "index-DOxKI2rf.js",
+        "sha256": "e2c75f1fc65459c0885a19ef5aacc09311b00e49b1c7577080a17f924b9c251a"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -465,14 +465,14 @@
       "name": "sampler accepts n",
       "owner": "key-recovery challenger samples d uniformly from [1, n-1] by rejection",
       "failureMessages": [
-        "AssertionError: expected 11579208923731619542357098500868790785…n to be 7n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:42:15\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/crypto-lab-ecdsa-forge/node_module"
+        "AssertionError: expected 11579208923731619542357098500868790785…n to be 7n // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:42:15\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/labs/cand/ecdsa-forge/node_mo"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BMHq_q_L.js",
-        "sha256": "cafd425967ee07f1bed23777131f58ff0d68d859c660d3c67718a112743214c2"
+        "file": "index-DF4nbM7T.js",
+        "sha256": "b418bd4678197d79eda9e3b590637fe7cca4fb46fe12636c5fa69869daedee22"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -484,18 +484,18 @@
       "name": "control exercise plays the counter signer",
       "owner": "games made by the page each exercise plays its own nonce policy",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:255:48\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:255:48\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BFFDJBZY.js",
-        "sha256": "4b68ea40369ea092e2094480b0cf8ee030bb764791f13a7ac4a5fa726a91fa07"
+        "file": "index-D3_0gG4a.js",
+        "sha256": "89988a979c3a2beeaa7c6cd8e131e219362ef624507c48eb8d5b1ab6d23b4c9e"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/student-challenge.ts": "37268f6638434d11ef725f297665c768e341bcf0c5d7baaf8f5372c71bff1ae7"
+        "src/student-challenge.ts": "75e346b36f6cb3ef1a49dfaa9ad9ee350d100865b2a1edd5a5ef7d0a9b7e3c9f"
       },
       "killed": true
     },
@@ -503,26 +503,26 @@
       "name": "related-nonce exercise plays the reuse signer",
       "owner": "games made by the page each exercise plays its own nonce policy",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-yixVmw/test/key-challenge.test.ts:253:48\n    at async file:///home/user/crypto-lab-ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/ecdsa-forge-challenge-mutations-ypHlbm/test/key-challenge.test.ts:253:48\n    at async file:///home/claude/labs/cand/ecdsa-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BQX3fk_i.js",
-        "sha256": "639d85e1d6df8e7d8a202b2a8303583ad9ab48f10da3b9c65bf0814beeec24cc"
+        "file": "index-CvlTgZSF.js",
+        "sha256": "0ef863183932472a736f8e6dec401d47d489c3caa04c240a7cdf58158e179521"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/student-challenge.ts": "6e2fff73db1df3d9eef279e80b9c3b08f90d83f0d2bd682625f2f4827892b0a9"
+        "src/student-challenge.ts": "75089fbfb3480dffef5d5da445c7de57ccf24454b48d971c886c580d4a6e9c4c"
       },
       "killed": true
     }
   ],
   "restoredPassed": 22,
   "restoredBundle": {
-    "file": "index-CLVgKEd_.js",
-    "sha256": "53db11cd0efba688c348d266641dbc82003072833539060eac719bb139439c64"
+    "file": "index-BE7GBVpp.js",
+    "sha256": "63979f04e948bf17e7a6b84c1bd0f664611fe548c3f847cd3b4637099a551a38"
   },
   "restored": true,
   "allKilled": true

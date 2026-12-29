@@ -77,7 +77,7 @@ npm run dev
 ## Challenge
 
 Students write `recover(oracle) -> bytes` in Python using shared Challenge release
-`2026.12.10.1` and self-hosted Pyodide `314.0.8`. Each fresh game publishes a
+`2026.12.29.1` and self-hosted Pyodide `314.0.8`. Each fresh game publishes a
 secp256k1 public key and permits up to four chosen-message signatures. The
 checker accepts exactly 32 big-endian bytes whose scalar reproduces that public
 key; the private scalar, nonce state, random state, and results containing

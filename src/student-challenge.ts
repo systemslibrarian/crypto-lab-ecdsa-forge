@@ -1,5 +1,6 @@
 import { mountStudentWorkspace, type StudentExercise } from 'crypto-lab-hidden-bit/experiments';
 import 'crypto-lab-hidden-bit/experiments/style.css';
+import { HINTS } from './challenge-hints';
 import { createKeyChallenge, type NoncePolicy } from './key-challenge';
 import { withReading } from './reading';
 
@@ -101,7 +102,7 @@ const apiHint = 'async function recover(oracle) returns exactly 32 big-endian pr
 const pythonApiHint = 'def recover(oracle) -> bytes must return exactly 32 bytes, big-endian. oracle.challenge(None) returns {"curve": str, "n": hex str, "publicKey": hex str}, once. oracle.sign(bytes) returns {"z": hex str, "r": hex str, "s": hex str}, at most four times. Do not name a helper function forge or adversary: the runner would call it instead of recover.';
 
 function exercise(
-  id: string,
+  id: keyof typeof HINTS,
   policy: NoncePolicy,
   label: string,
   description: string,
@@ -136,6 +137,7 @@ function exercise(
       prediction,
       explanation,
     },
+    hints: HINTS[id],
     createGame: () => createKeyChallenge(policy),
   };
 }

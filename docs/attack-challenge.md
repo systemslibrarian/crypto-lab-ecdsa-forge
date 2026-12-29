@@ -2,7 +2,7 @@
 
 Worksheet for instructors and students. The **Challenge** is the final exhibit
 on the live page. It runs student Python in the shared Crypto Lab runner,
-pinned to release `2026.12.10.1` with self-hosted Pyodide `314.0.8`.
+pinned to release `2026.12.29.1` with self-hosted Pyodide `314.0.8`.
 
 ## The game
 
