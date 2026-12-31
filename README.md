@@ -105,6 +105,10 @@ The comparison table separates private-key inputs from public-key encodings: [SE
 
 Educational demo repository.
 
+## Curve status · Dec 2026
+
+Reviewed **31 December 2026**. **OFFICIAL ACTION:** on 30 December 2026, ODNI, ONCD, NSA, CISA and NIST asked organizations to move quickly from prime-field elliptic curves other than P-384 and P-521 to post-quantum cryptography. That covers both curves in this lab. The statement names **ECDSA with P-256**. It does not name secp256k1, but secp256k1 is a curve of that kind. The same day, NIST listed elliptic curves smaller than 384 bits, including P-256, as deprecated. After 2027 they are disallowed, except for legacy use such as verifying signatures on information that is already protected. NIST’s tables do not list secp256k1 by name. The statement publishes no attack, cost, or security level. For new designs, plan for a post-quantum signature such as ML-DSA (FIPS 204) or SLH-DSA (FIPS 205). The nonce-reuse attack in this lab is a separate problem: it comes from a signing mistake, not from the curve. [Joint statement](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography) · [NIST transitions](https://csrc.nist.gov/projects/crypto-transitions) · [dated notice and sources](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md)
+
 ## Further Reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
